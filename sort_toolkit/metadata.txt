@@ -1,0 +1,25 @@
+[general]
+name=SORT
+qgisMinimumVersion=3.34
+qgisMaximumVersion=4.99
+description=Sort, number and sequence vector features by any criterion: attributes, coordinates (X/Y/Z/M), geometry, reference layers, space-filling curves, serpentine/reading order, nearest-neighbour paths and raster values.
+version=0.1.0
+author=Mustafa Mohammedain
+email=mustafazadk@gmail.com
+about=SORT (Spatial Ordering & Ranking Toolkit) orders vector features with any number of sort levels and writes order numbers, ranks or formatted IDs.
+    Criteria: field values, expressions, custom category order, text length, feature id, original row order, seeded random; X/E, Y/N, Z or M of a chosen representative point (centroid, mean of vertices, point on surface, pole of inaccessibility, bounding box centre, first/last vertex, line midpoint), optionally in another CRS or along any direction; geometry measures (area, perimeter, length, vertex/part/ring/hole counts, bounding box, compactness, orientation, sinuosity, Z statistics) with ellipsoidal measurement on geographic CRSs; distance to a point or to the nearest feature of another layer; chainage and signed offset along a reference line; angle around a centre; distance from an extent corner; reading order and serpentine for rows or columns of (rotated) grids; Hilbert and Z-order curves; nearest-neighbour paths with 2-opt; raster value at the feature.
+    Group by fields or an expression to sort and number within groups (spatial orders are computed per group). Language-aware text ordering via Qt collation, natural sort, case/accent-insensitive sort.
+    Numbering: row number, competition rank or dense rank, start/step, ID templates such as {group}-P{n:03d}.
+    Outputs: write in place as one undo step, new sorted layer (memory or file), feature rendering order, attribute table sort, sequence path layer, select the first N features, on-map preview. Processing algorithms for models and batch runs. A standalone desktop app (no QGIS needed) is available from the repository.
+tracker=https://github.com/MustafaMohammedain/sort/issues
+repository=https://github.com/MustafaMohammedain/sort
+homepage=https://mustafamohammedain.github.io/sort/
+hasProcessingProvider=yes
+tags=sort, order, ordering, number, numbering, rank, sequence, serpentine, boustrophedon, hilbert, natural sort, attribute table, vector
+category=Vector
+icon=resources/sort.svg
+experimental=False
+deprecated=False
+server=False
+changelog=
+    0.1.0 First release: multi-level engine with groups, 21 criterion types (20 geometry measures), ranks and ID templates, in-place/new-layer/rendering-order/attribute-table/sequence-path outputs, on-map preview, presets, three Processing algorithms.

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SORT — Spatial Ordering &amp; Ranking Toolkit for QGIS (Complete Guide)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sort-docs-theme") || "auto";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" data-set-theme="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
+          <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <div class="hero-brand">
+        <img src="assets/img/logo.svg" alt="SORT logo" class="hero-logo" />
+        <div class="hero-title">
+          <h1><span class="brand-mark">SORT</span> — Spatial Ordering &amp; Ranking Toolkit</h1>
+          <p class="tagline">
+            Sort, number, and sequence vector features by any criterion — with unlimited levels, groups, language-aware text order, formatted IDs, non-destructive outputs, and Processing algorithms. In QGIS or as a standalone desktop app.
+          </p>
+          <div class="badges">
+            <span class="badge crimson">v0.1.0</span>
+            <span class="badge">QGIS 3.34 – 4.99</span>
+            <span class="badge">Qt5 | Qt6</span>
+            <span class="badge">QGIS plugin + Desktop app</span>
+            <span class="badge">69 Automated Tests</span>
+            <span class="badge">GPL-2.0-or-later</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Table of contents">
+      <h2>Guide</h2>
+      <ul>
+        <li><a href="#intro">Introduction</a></li>
+        <li><a href="#install">Installation</a></li>
+        <li><a href="#desktop">Desktop app (no QGIS)</a></li>
+        <li><a href="#quickstart">Quick start &amp; Sample data</a></li>
+        <li><a href="#rep-points">Representative points (8)</a></li>
+      </ul>
+      <h2>Sort criteria (21 types)</h2>
+      <ul>
+        <li><a href="#criteria-attr">Attribute &amp; expression</a></li>
+        <li><a href="#criteria-row">Row &amp; identity</a></li>
+        <li><a href="#criteria-coord">Coordinates &amp; azimuth</a></li>
+        <li><a href="#criteria-measure">Geometry measures (20)</a></li>
+        <li><a href="#criteria-ref">Reference &amp; road chainage</a></li>
+        <li><a href="#criteria-spatial">Spatial orders &amp; Visualizer</a></li>
+        <li><a href="#criteria-raster">DEM / Raster value</a></li>
+      </ul>
+      <h2>Engine &amp; outputs</h2>
+      <ul>
+        <li><a href="#multilevel">Multi-level &amp; NULL rules</a></li>
+        <li><a href="#groups">Groups &amp; per-group order</a></li>
+        <li><a href="#text">Text rules</a></li>
+        <li><a href="#numbering">Numbering &amp; ID templates</a></li>
+        <li><a href="#outputs">Outputs &amp; map preview</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="#presets">8 Built-in presets</a></li>
+        <li><a href="#processing">Processing &amp; PyQGIS (3)</a></li>
+        <li><a href="#benchmarks">Speed &amp; limitations</a></li>
+        <li><a href="#use-cases">Typical use cases</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <!-- 1. INTRO -->
+      <section id="intro">
+        <h2>Introduction</h2>
+        <p>
+          <strong>SORT</strong> (Spatial Ordering &amp; Ranking Toolkit) is an open-source ordering engine for points, lines, and polygons, available as a QGIS plugin and as a standalone desktop app. SORT combines <strong>21 criterion families</strong> (including 20 geometry measures), <strong>unlimited sort levels</strong>, <strong>per-group spatial sequencing</strong>, <strong>language-aware natural text collation</strong>, <strong>rank modes &amp; ID templates</strong>, and <strong>non-destructive map outputs</strong> inside one dockable panel and three Processing Toolbox algorithms.
+        </p>
+
+        <figure class="shot">
+          <img src="assets/img/desktop-preview.png" alt="SORT Desktop numbering parcels block by block in reading order, with the order path and IDs on the map" />
+          <figcaption>SORT Desktop numbering the <code>parcels</code> sample layer block by block (reading order, ID template <code>{@block}-P{n:02d}</code>), with the order path and IDs on the map.</figcaption>
+        </figure>
+
+        <div class="tip">
+          <strong>JSON Spec Portability:</strong> Every configuration in the SORT dock serializes to a clean JSON specification. Click <strong>Copy as Processing spec</strong> in the dock and paste it directly into <code>sort:sortfeatures</code> in Graphical Modeler, Batch Processing, or PyQGIS scripts.
+        </div>
+      </section>
+
+      <!-- 2. INSTALL -->
+      <section id="install">
+        <h2>Installation</h2>
+        <ol>
+          <li>Download <code>sort_toolkit-0.1.0.zip</code> from the <a href="https://github.com/MustafaMohammedain/sort/releases/latest">GitHub Releases</a> page (or <code>dist/sort_toolkit-0.1.0.zip</code> locally).</li>
+          <li>In QGIS, open <strong>Plugins ▸ Manage and Install Plugins… ▸ Install from ZIP</strong>, select <code>sort_toolkit-0.1.0.zip</code>, and click <strong>Install Plugin</strong>.</li>
+          <li>Open the panel via <strong>Vector ▸ SORT</strong> or click the SORT toolbar icon.</li>
+        </ol>
+        <p>
+          <strong>Zero external dependencies:</strong> SORT uses pure Python and the built-in <code>qgis.PyQt</code> shim, supporting both <strong>QGIS 3.34+ (Qt5)</strong> and <strong>QGIS 4.x (Qt6)</strong> out of the box.
+        </p>
+      </section>
+
+      <!-- 2b. DESKTOP APP -->
+      <section id="desktop">
+        <h2>Desktop app (no QGIS needed)</h2>
+        <p>
+          <strong>SORT Desktop</strong> runs the same sorting engine and presets outside QGIS. Open a GeoPackage, Shapefile, GeoJSON, FlatGeobuf or CSV, set up the sort levels, groups and numbering exactly as in the plugin, check the order on the map preview and in the table, then save a sorted copy.
+        </p>
+        <ol>
+          <li>Install <a href="https://www.python.org/downloads/">Python 3.12</a> (3.10 – 3.13 work).</li>
+          <li>Double-click <code>SORT Desktop.bat</code> in the repository folder. The first run creates a private environment in <code>.venv-desktop</code> and installs the packages from <code>requirements-desktop.txt</code> (PySide6, GeoPandas, Shapely, pyproj, rasterio). Later runs open the app straight away. <code>SORT Desktop.pyw</code> does the same once the environment exists. On Linux or macOS run <code>./run_desktop.sh</code>.</li>
+          <li><strong>File ▸ Open layer</strong>, choose the criteria, and watch the <strong>Map</strong> and <strong>Table</strong> tabs update (Live preview, or <strong>Preview</strong> / F5).</li>
+          <li><strong>Save result</strong> (Ctrl+S) writes a sorted copy (GeoPackage, Shapefile, GeoJSON, FlatGeobuf or CSV) with the order fields and an <code>orig_fid</code> field, optionally with a sequence-path layer.</li>
+        </ol>
+        <div class="tip">
+          <strong>Same settings everywhere:</strong> <em>Copy spec</em> in the desktop app gives the JSON that <code>sort:sortfeatures</code> takes in QGIS, and the plugin's <em>Copy as Processing spec</em> output can be pasted into the desktop app.
+        </div>
+        <p><strong>Differences from the plugin:</strong> expressions support a QGIS-style subset (fields, operators, <code>CASE</code>, <code>$area</code>, <code>$length</code>, <code>$x</code>, <code>$y</code>, <code>$id</code> and common text/number functions); M values are not read; polygon <em>Orientation</em> is the azimuth of the long side of the minimum rotated rectangle; results are saved as a new file rather than edited in place.</p>
+      </section>
+
+      <!-- 3. QUICKSTART & SAMPLE DATA -->
+      <section id="quickstart">
+        <h2>Quick start &amp; Sample data</h2>
+        <ol>
+          <li>Select your <strong>Input layer</strong> (optionally check <strong>Selected features only</strong>).</li>
+          <li>Configure <strong>Level 1</strong> by picking a <em>Family</em> and <em>Criterion</em>, direction, empty-value placement, and text rules.</li>
+          <li>Click <strong>+</strong> to stack additional tie-breaker levels.</li>
+          <li>Optionally set <strong>Group by</strong> fields or an expression so spatial orders and numbering restart per group.</li>
+          <li>Set the <strong>Order field</strong>, rank mode, or an <strong>ID template</strong> such as <code>{@block}-P{n:03d}</code>.</li>
+          <li>Click <strong>Preview on map</strong> to inspect numbered points and paths on the canvas, then click <strong>Run</strong>.</li>
+        </ol>
+
+        <h3>Included Test Data Sample Pack (<code>sample_data/</code>)</h3>
+        <p>The repository ships a ready-to-run showcase GeoPackage, aligned DEM, and real-world open-source datasets:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dataset</th><th>Contents</th><th>Recommended Test</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sample_data/sort_demo_pack.gpkg</code></td>
+                <td>6 shuffled layers in <code>EPSG:32640</code>: <code>rotated_map_sheets</code> (48), <code>parcels</code> (24), <code>road_corridor</code> (1), <code>survey_points_3d</code> (36), <code>flight_strips</code> (30), <code>landmarks_radial</code> (16)</td>
+                <td>Covers all 8 built-in presets, natural text order, 25° rotated serpentine, chainage &amp; signed offset, Z/M, and group ID templates</td>
+              </tr>
+              <tr>
+                <td><code>sample_data/sort_demo_dem.tif</code></td>
+                <td>Float32 DEM (160×140 px, 20 m) with corner NoData patch</td>
+                <td><strong>Raster value at point</strong> aligned with <code>survey_points_3d</code> elevations</td>
+              </tr>
+              <tr>
+                <td><code>sample_data/natural_earth/*.geojson</code></td>
+                <td><code>ne_110m_populated_places.geojson</code> (243), <code>ne_110m_admin_0_countries.geojson</code> (177), <code>ne_110m_rivers_lake_centerlines.geojson</code> (13)</td>
+                <td>Ellipsoidal area/length on <code>EPSG:4326</code>, multi-level name sort, Hilbert curve, continent grouping</td>
+              </tr>
+              <tr>
+                <td><code>sample_data/qgis_training/srtm_41_19.tif</code></td>
+                <td>Official QGIS Training Manual SRTM GeoTIFF DEM</td>
+                <td>Real-world DEM sampling</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. REPRESENTATIVE POINTS -->
+      <section id="rep-points">
+        <h2>Representative points (8 modes)</h2>
+        <p>
+          Any spatial, coordinate, reference, or raster criterion reduces each line or polygon to a <strong>representative point</strong> chosen by you (rather than forcing a centroid that may fall outside concave shapes).
+        </p>
+        <figure class="shot">
+          <img src="assets/img/diag-rep-points.svg" alt="Diagram showing all 8 representative point modes on a concave polygon and curved polyline" />
+          <figcaption>Choosing <em>Pole of inaccessibility</em> or <em>Point on surface</em> keeps representative points strictly inside concave or C-shaped parcels.</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mode ID</th><th>Label</th><th>Best suited for</th></tr></thead>
+            <tbody>
+              <tr><td><code>centroid</code></td><td>Centroid (area/length weighted)</td><td>Regular polygons, grid cells, map sheets</td></tr>
+              <tr><td><code>vertex_mean</code></td><td>Mean of vertices</td><td>Polygon rings without area weighting (closing duplicate vertex excluded)</td></tr>
+              <tr><td><code>point_on_surface</code></td><td>Point on surface</td><td>Concave / L-shaped / donut parcels guaranteed inside the polygon</td></tr>
+              <tr><td><code>pole</code></td><td>Pole of inaccessibility</td><td>Deepest visual interior point for parcel labels &amp; map symbols</td></tr>
+              <tr><td><code>bbox_center</code></td><td>Bounding box centre</td><td>Fast axis-aligned sheet centres</td></tr>
+              <tr><td><code>first_vertex</code></td><td>First vertex</td><td>Digitized start of roads, pipes, or transects</td></tr>
+              <tr><td><code>last_vertex</code></td><td>Last vertex</td><td>Line terminations / outlets</td></tr>
+              <tr><td><code>midpoint</code></td><td>Line midpoint (half length)</td><td>Curved rivers, cables, or road segments</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. CRITERIA: ATTRIBUTE -->
+      <section id="criteria-attr">
+        <h2>Criteria: Attribute &amp; expression</h2>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Field value</h3><span class="pill">All geometries · attribute</span></div>
+          <p>Type-aware sorting by any integer, real, text, date, datetime, or boolean attribute column, respecting text collation rules.</p>
+          <p class="params">Spec key: <code>"criterion": "attribute"</code> · Params: <code>field</code> · Supports <code>text_mode</code> &amp; <code>locale</code></p>
+        </div>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Expression</h3><span class="pill">All geometries · expression</span></div>
+          <p>Evaluates any QGIS Field Calculator expression per feature (derived ratios, string slices, conditional expressions).</p>
+          <p class="params">Spec key: <code>"criterion": "expression"</code> · Params: <code>expression</code> · Supports <code>text_mode</code> &amp; <code>locale</code></p>
+        </div>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Custom category order</h3><span class="pill">All geometries · category</span></div>
+          <p>Orders features according to an explicit list of values (one per line), e.g. <code>Critical</code>, <code>High</code>, <code>Medium</code>, <code>Low</code>. Unlisted values can be placed <strong>Put last</strong> or <strong>Put first</strong>.</p>
+          <p class="params">Spec key: <code>"criterion": "category"</code> · Params: <code>expression</code>, <code>values</code>, <code>unlisted</code> (<code>"last"</code> | <code>"first"</code>)</p>
+        </div>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Text length</h3><span class="pill">All geometries · text_length</span></div>
+          <p>Sorts by character count of a string field (<code>NULL</code> handled separately).</p>
+          <p class="params">Spec key: <code>"criterion": "text_length"</code> · Params: <code>field</code></p>
+        </div>
+      </section>
+
+      <!-- 6. CRITERIA: ROW -->
+      <section id="criteria-row">
+        <h2>Criteria: Row &amp; identity</h2>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Original row order · Feature ID · Random (seeded)</h3><span class="pill">All geometries</span></div>
+          <p>
+            <strong>Original row order</strong> (<code>provider_order</code>) preserves or reverses storage read order; <strong>Feature ID</strong> (<code>fid</code>) sorts by provider primary key; <strong>Random (seeded)</strong> (<code>random</code>) produces a deterministic, repeatable QA shuffle from an integer <code>seed</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 7. CRITERIA: COORDINATES -->
+      <section id="criteria-coord">
+        <h2>Criteria: Coordinates &amp; azimuth</h2>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Coordinate (X/E, Y/N, Z, M)</h3><span class="pill">Points · Lines · Polygons</span></div>
+          <p>Extracts <code>x</code> (Easting), <code>y</code> (Northing), <code>z</code> (elevation), or <code>m</code> (measure) from your chosen representative point — optionally reprojected on the fly into <strong>any target CRS</strong> (e.g., sort a UTM layer by geographic latitude/longitude).</p>
+          <p class="params">Spec key: <code>"criterion": "coordinate"</code> · Params: <code>point_mode</code>, <code>axis</code> (<code>x|y|z|m</code>), <code>crs</code></p>
+        </div>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Position along a direction</h3><span class="pill">Points · Lines · Polygons</span></div>
+          <p>Projects representative points onto an arbitrary azimuth θ clockwise from north (<code>x·sin θ + y·cos θ</code>). Ideal for skewed corridors: <code>90°</code> sorts west → east, <code>0°</code> south → north, <code>45°</code> SW → NE.</p>
+          <p class="params">Spec key: <code>"criterion": "azimuth_projection"</code> · Params: <code>point_mode</code>, <code>azimuth</code> (<code>0–360°</code>)</p>
+        </div>
+      </section>
+
+      <!-- 8. CRITERIA: 20 GEOMETRY MEASURES -->
+      <section id="criteria-measure">
+        <h2>Criteria: 20 Geometry measures</h2>
+        <p>All metric measures accept <code>geodesic</code>: <code>auto</code> (ellipsoidal automatically on geographic CRSs), <code>always</code> (always ellipsoidal), or <code>never</code> (planar CRS units).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Group</th><th>Measures (20 total)</th></tr></thead>
+            <tbody>
+              <tr><td>Size</td><td><code>area</code>, <code>perimeter</code>, <code>length</code></td></tr>
+              <tr><td>Topology / Counts</td><td><code>vertex_count</code>, <code>part_count</code>, <code>ring_count</code>, <code>hole_count</code></td></tr>
+              <tr><td>Bounding Box</td><td><code>bbox_width</code>, <code>bbox_height</code>, <code>bbox_area</code>, <code>xmin</code>, <code>ymin</code>, <code>xmax</code>, <code>ymax</code></td></tr>
+              <tr><td>Shape &amp; Line</td><td><code>compactness</code> (Polsby-Popper <code>4πA/P²</code>), <code>orientation</code> (azimuth °), <code>sinuosity</code> (length ÷ straight distance)</td></tr>
+              <tr><td>3D Elevation</td><td><code>zmin</code>, <code>zmax</code>, <code>zmean</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. CRITERIA: RELATIVE TO REFERENCE -->
+      <section id="criteria-ref">
+        <h2>Criteria: Relative to a reference &amp; road chainage</h2>
+        <figure class="shot">
+          <img src="assets/img/diag-chainage-offset.svg" alt="Chainage along a curved road corridor and signed left/right perpendicular offsets" />
+          <figcaption>Chainage positions features along the merged reference line while signed offset separates left (−) from right (+).</figcaption>
+        </figure>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Chainage along a line &amp; Offset from a line (signed)</h3><span class="pill">Points · Lines · Polygons</span></div>
+          <p><strong>Chainage</strong> (<code>chainage</code>) computes the distance along the merged reference line to the closest point. <strong>Offset</strong> (<code>offset</code>) computes perpendicular distance with sign — <strong>negative left, positive right</strong> relative to line direction (or unsigned when <code>absolute=true</code>).</p>
+          <p class="params">Spec keys: <code>"chainage"</code>, <code>"offset"</code> · Params: <code>point_mode</code>, <code>layer</code>, <code>absolute</code></p>
+        </div>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Distance to a point · Distance to nearest feature of a layer</h3><span class="pill">Points · Lines · Polygons</span></div>
+          <p><code>distance_point</code> measures planar or geodesic distance to a picked map point (in layer CRS or custom CRS). <code>distance_layer</code> measures distance to the nearest feature of any vector reference layer (reprojected automatically).</p>
+        </div>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Angle around a centre · Distance from an extent corner</h3><span class="pill">Set-based</span></div>
+          <p><code>angle</code> sorts clockwise or counter-clockwise around a chosen point (or the group's own centre) starting at any azimuth. <code>corner_distance</code> measures distance from <code>TL</code>, <code>TR</code>, <code>BL</code>, or <code>BR</code> of the extent.</p>
+        </div>
+      </section>
+
+      <!-- 10. CRITERIA: SPATIAL ORDERS + INTERACTIVE VISUALIZER -->
+      <section id="criteria-spatial">
+        <h2>Criteria: Spatial orders &amp; Interactive Visualizer</h2>
+
+        <div class="visualizer" id="spatial-visualizer">
+          <div class="viz-toolbar" role="group" aria-label="Spatial order demo">
+            <button type="button" class="viz-btn active" data-viz-mode="serpentine">Serpentine</button>
+            <button type="button" class="viz-btn" data-viz-mode="reading">Reading order</button>
+            <button type="button" class="viz-btn" data-viz-mode="rotated">Rotated 22°</button>
+            <button type="button" class="viz-btn" data-viz-mode="hilbert">Hilbert curve</button>
+            <button type="button" class="viz-btn" data-viz-mode="morton">Z-order (Morton)</button>
+            <button type="button" class="viz-btn" data-viz-mode="nn">Nearest-neighbour</button>
+            <button type="button" class="viz-btn" data-viz-mode="angle">Clockwise</button>
+          </div>
+          <div class="viz-stage">
+            <div class="viz-svg-box">
+              <svg id="viz-svg" viewBox="0 0 340 246" aria-label="Interactive spatial ordering preview"></svg>
+            </div>
+            <div class="viz-info">
+              <h4 id="viz-mode-title">Serpentine / Boustrophedon</h4>
+              <p id="viz-mode-desc"></p>
+              <p class="params">Red nodes mark start (#1) and end (#16) of the sequence.</p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="shot">
+          <img src="assets/img/diag-reading-serpentine.svg" alt="Comparison of straight reading order vs rotated 25 degree serpentine grid" />
+          <figcaption><strong>Reading order / serpentine</strong> clusters jittered features into rows or columns (with optional CCW rotation and automatic band tolerance).</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <img src="assets/img/diag-curves-nn.svg" alt="Hilbert curve, Z-order curve, and Nearest-neighbour + 2-opt tour comparison" />
+          <figcaption><strong>Hilbert curve</strong> (<code>hilbert</code>), <strong>Z-order / Morton curve</strong> (<code>morton</code>), and <strong>Nearest-neighbour path</strong> with 2-opt uncrossing (<code>nn_chain</code>).</figcaption>
+        </figure>
+
+        <div class="warn">
+          <strong>Nearest-neighbour path note:</strong> <code>nn_chain</code> computes a straight-line Euclidean tour with a configurable 2-opt time budget (default <code>3.0 s</code>). It is not road-network routing.
+        </div>
+      </section>
+
+      <!-- 11. RASTER -->
+      <section id="criteria-raster">
+        <h2>Criteria: DEM / Raster value</h2>
+        <div class="criterion">
+          <div class="criterion-head"><h3>Raster value at point</h3><span class="pill">Points · Lines · Polygons</span></div>
+          <p>Samples a raster layer (DEM elevation, NDVI, slope, etc.) at each feature's representative point on band <em>N</em>, automatically handling CRS reprojection and NoData cells (mapped to empty/<code>NULL</code>).</p>
+          <p class="params">Spec key: <code>"criterion": "raster"</code> · Params: <code>point_mode</code>, <code>layer</code>, <code>band</code></p>
+        </div>
+      </section>
+
+      <!-- 12. MULTI-LEVEL -->
+      <section id="multilevel">
+        <h2>Unlimited multi-level sorting &amp; NULL placement</h2>
+        <p>
+          Stack as many levels as needed — every criterion (attributes, geometry measures, Hilbert, serpentine, chainage) works at any level. Each level independently configures:
+        </p>
+        <ul>
+          <li><strong>Direction:</strong> Ascending (<code>A→Z, 1→9</code>) or Descending (<code>Z→A, 9→1</code>).</li>
+          <li><strong>Empty values:</strong> <code>NULLs last</code> or <code>NULLs first</code>, <em>regardless</em> of ascending/descending direction.</li>
+          <li><strong>Determinism:</strong> Feature ID (<code>fid</code>) acts as the automatic final tie-breaker so repeated runs always yield the exact same order.</li>
+        </ul>
+      </section>
+
+      <!-- 13. GROUPS -->
+      <section id="groups">
+        <h2>Groups &amp; per-group spatial order</h2>
+        <figure class="shot">
+          <img src="assets/img/diag-groups-templates.svg" alt="Features partitioned into BLK1 and BLK2 with independent spatial ordering and per-group ID templates" />
+          <figcaption>Partitioning by <code>block</code> computes spatial orders strictly inside each block's extent and restarts numbering per group.</figcaption>
+        </figure>
+        <p>
+          Specify one or more <strong>Group by</strong> fields or a custom QGIS expression. Group ordering itself can be sorted by <code>key_asc</code>, <code>key_desc</code>, <code>size_desc</code> (largest group first), <code>size_asc</code>, or <code>first_seen</code>. Spatial curves, serpentine grids, and nearest-neighbour paths are evaluated independently per group.
+        </p>
+      </section>
+
+      <!-- 14. TEXT RULES -->
+      <section id="text">
+        <h2>Text rules</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mode</th><th>Behaviour</th></tr></thead>
+            <tbody>
+              <tr><td><code>natural</code></td><td>Splits embedded integers numerically so <code>a2</code> comes before <code>a10</code>.</td></tr>
+              <tr><td><code>locale</code></td><td>Uses Qt <code>QCollator</code> for language rules (<code>en</code>, <code>fr</code>, <code>de</code>, <code>es</code>, <code>sv</code>, <code>tr</code>, …, or the QGIS / system language) with natural numeric support.</td></tr>
+              <tr><td><code>nocase</code></td><td>Ignores case and Unicode accents/diacritics (NFD normalization).</td></tr>
+              <tr><td><code>binary</code></td><td>Exact Unicode code-point comparison.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 15. NUMBERING -->
+      <section id="numbering">
+        <h2>Numbering, ranks &amp; ID templates</h2>
+        <ul>
+          <li><strong>Row number (<code>row</code>):</strong> Sequential <code>1, 2, 3, 4</code> (with customizable <code>start</code> and <code>step</code>).</li>
+          <li><strong>Rank (<code>competition</code>):</strong> Standard competition ranking <code>1, 2, 2, 4</code> (ties share rank, next jumps).</li>
+          <li><strong>Dense rank (<code>dense</code>):</strong> Gapless ranking <code>1, 2, 2, 3</code>.</li>
+          <li><strong>ID templates:</strong> Format string fields with <code>{n}</code>, zero-padding <code>{n:03d}</code> / <code>{n:04d}</code>, continuous running index <code>{seq}</code>, group label <code>{group}</code>, and any source attribute <code>{@FIELD}</code> — e.g. <code>{@block}-P{n:03d}</code>.</li>
+          <li>Optional extra fields: <strong>Also write group to</strong> (<code>sort_group</code>) and <strong>Also write level-1 value to</strong> (<code>sort_value</code>).</li>
+        </ul>
+      </section>
+
+      <!-- 16. OUTPUTS -->
+      <section id="outputs">
+        <h2>Outputs &amp; on-map preview</h2>
+        <ul>
+          <li><strong>Write in place (one undo step):</strong> Adds/updates fields inside a single QGIS undo command (<code>Ctrl+Z</code> reverts everything). If you already have an open edit session, SORT leaves your pending edits and commit state untouched.</li>
+          <li><strong>Save edits immediately / Direct write:</strong> Fast provider write without building a huge undo stack (recommended above 10,000 features).</li>
+          <li><strong>Create a new sorted layer / Save to file:</strong> Physically reorders features in memory or GPKG/FGB/SHP/GeoJSON while preserving <code>orig_fid</code>.</li>
+          <li><strong>Drawing order &amp; Attribute table sort:</strong> Non-destructively configures QGIS feature rendering order and attribute-table default sort column.</li>
+          <li><strong>Sequence path layer &amp; Map preview:</strong> Adds a styled polyline layer with directional arrowheads connecting consecutive features per group, or previews live on the map canvas before writing.</li>
+          <li><strong>Select the first N:</strong> Selects the top <em>N</em> ordered features on the layer.</li>
+        </ul>
+      </section>
+
+      <!-- 17. PRESETS -->
+      <section id="presets">
+        <h2>8 Built-in presets</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Preset</th><th>Criteria &amp; Template</th></tr></thead>
+            <tbody>
+              <tr><td>01</td><td>Map sheets: serpentine from top-left</td><td><code>reading_order</code> (TL, serpentine) · <code>S{n:03d}</code></td></tr>
+              <tr><td>02</td><td>Parcels within blocks</td><td><code>reading_order</code> (point on surface) · partitioned by block · <code>{group}-P{n:03d}</code></td></tr>
+              <tr><td>03</td><td>Survey points by road chainage</td><td><code>chainage</code> → <code>offset</code> · writes <code>station</code> + <code>chainage</code> value</td></tr>
+              <tr><td>04</td><td>Largest area first</td><td><code>measure: area</code> (descending) · competition rank <code>size_rank</code></td></tr>
+              <tr><td>05</td><td>Clockwise around the centre</td><td><code>angle</code> (from North <code>0°</code>, clockwise)</td></tr>
+              <tr><td>06</td><td>Alphabetical, language rules</td><td><code>attribute</code> with <code>text_mode: "locale"</code> (QGIS / system language)</td></tr>
+              <tr><td>07</td><td>Field visit order</td><td><code>nn_chain</code> (start TL, 2-opt enabled) · <code>visit_no</code></td></tr>
+              <tr><td>08</td><td>Flight strips</td><td><code>reading_order</code> (columns, BL, serpentine, configurable rotation) · <code>strip_no</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 18. PROCESSING & PYQGIS -->
+      <section id="processing">
+        <h2>Processing Toolbox &amp; PyQGIS (3 algorithms)</h2>
+        <p>All three algorithms live under the <strong>SORT</strong> provider for Model Designer, batch runs, and Python automation:</p>
+        <ul>
+          <li><code>sort:sortfeatures</code> — Full multi-level JSON specification (identical to the dock panel's <strong>Copy as Processing spec</strong>).</li>
+          <li><code>sort:spatialorder</code> — Modeler-friendly parameters for reading order, serpentine, Hilbert, Z-order, and nearest-neighbour path with Group by and ID templates.</li>
+          <li><code>sort:sequencepath</code> — Generates a polyline path layer per group from any order field or expression across points, lines, or polygons.</li>
+        </ul>
+
+<pre><code>import json, processing
+
+spec = {
+  "levels": [
+    {"criterion": "reading_order",
+     "params": {"start_corner": "TL", "serpentine": True, "rotation": 25.0}}
+  ],
+  "partition": {"fields": ["block"]},
+  "numbering": {"field": "parcel_id", "template": "{@block}-P{n:03d}"}
+}
+
+res = processing.run("sort:sortfeatures", {
+  "INPUT": "path/to/sort_demo_pack.gpkg|layername=rotated_map_sheets",
+  "SPEC": json.dumps(spec),
+  "OUTPUT": "memory:"
+})</code></pre>
+
+<pre><code># Generate a sequence path layer directly from an order field
+processing.run("sort:sequencepath", {
+  "INPUT": res["OUTPUT"],
+  "ORDER_EXPRESSION": '"parcel_id"',
+  "GROUP_EXPRESSION": '"block"',
+  "POINT_MODE": 2,  # Point on surface
+  "OUTPUT": "memory:"
+})</code></pre>
+      </section>
+
+      <!-- 19. BENCHMARKS & LIMITATIONS -->
+      <section id="benchmarks">
+        <h2>Measured speed &amp; known limitations (v0.1)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Criterion (random points, read + sort + number)</th><th>10,000 pts</th><th>100,000 pts</th></tr></thead>
+            <tbody>
+              <tr><td>Number field</td><td>0.07 s</td><td>1.2 s</td></tr>
+              <tr><td>Text, natural</td><td>0.13 s</td><td>1.9 s</td></tr>
+              <tr><td>Text, language rules</td><td>0.19 s</td><td>3.2 s</td></tr>
+              <tr><td>X coordinate</td><td>0.11 s</td><td>1.5 s</td></tr>
+              <tr><td>Hilbert curve</td><td>0.14 s</td><td>2.1 s</td></tr>
+              <tr><td>Reading order (serpentine)</td><td>0.15 s</td><td>2.3 s</td></tr>
+              <tr><td>Nearest-neighbour path (no 2-opt)</td><td>0.17 s</td><td>2.8 s</td></tr>
+              <tr><td>Write in place (100,000, one undo step)</td><td>—</td><td>0.34 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>QGIS 4 (Qt6) compatibility:</strong> Built with <code>qgis.PyQt</code> shims and scoped enums; primary test suite ran on QGIS 3.34.4 (Qt5) with additional verification on QGIS 4.0.</li>
+          <li><strong>Large in-place undo:</strong> QGIS's own undo/rollback scales quadratically on very large edit buffers (≈ 4 s at 10,000 features). Above 10,000 features, SORT recommends <em>Save edits immediately</em>, <em>direct write</em>, or a <em>new sorted layer</em>.</li>
+          <li><strong>Threading:</strong> Dock runs on the main thread with progress + Cancel; Processing algorithms flag <code>NoThreading</code> so project reference layers resolve safely.</li>
+        </ul>
+      </section>
+
+      <!-- 20. USE CASES -->
+      <section id="use-cases">
+        <h2>Typical use cases</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Goal</th><th>Recommended setup</th></tr></thead>
+            <tbody>
+              <tr><td>Atlas / map-sheet numbering on rotated grids</td><td><a href="#criteria-spatial">Reading order / serpentine</a> + rotation angle</td></tr>
+              <tr><td>Cadastral parcel numbering per block</td><td><a href="#groups">Group by block</a> + <a href="#text">natural text order</a> + <code>{@block}-P{n:03d}</code></td></tr>
+              <tr><td>Highway corridor survey stations</td><td>Level 1 <a href="#criteria-ref">Chainage</a> → Level 2 <a href="#criteria-ref">Signed offset</a></td></tr>
+              <tr><td>Top-10 largest/longest features per region</td><td><a href="#groups">Group by region</a> + <a href="#criteria-measure">Ellipsoidal area</a> ↓ + <a href="#outputs">Select first 10</a></td></tr>
+              <tr><td>UAV flight strip sequencing</td><td><a href="#presets">Preset 08</a> (serpentine columns + rotation) + <a href="#outputs">Sequence path</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 21. FAQ -->
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="criterion">
+          <h4>Does SORT overwrite my unsaved edits if I write in place?</h4>
+          <p>No. When an edit session is already open on the layer, SORT appends its field updates into your active edit buffer and never calls <code>commitChanges()</code> behind your back.</p>
+        </div>
+        <div class="criterion">
+          <h4>Why does <code>P10</code> sort before <code>P2</code> in a plain text sort?</h4>
+          <p>Plain text sorting compares character by character (<code>'1' &lt; '2'</code>). SORT's <strong>Natural</strong> text order compares the numbers inside text as numbers, and <strong>Language rules (locale)</strong> adds the alphabet rules of the chosen language.</p>
+        </div>
+        <div class="criterion">
+          <h4>How do I inspect an order before modifying attributes?</h4>
+          <p>Click <strong>Preview on map</strong> in the dock to overlay numbered circles and sequence lines on the canvas, or enable <strong>Draw features in this order</strong> / <strong>Open the attribute table sorted</strong> for completely non-destructive results.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="wrap">
+    <span>© 2026 Mustafa Mohammedain · GPL-2.0-or-later</span>
+    <span>
+      <a href="https://github.com/MustafaMohammedain/sort">GitHub Repository</a> ·
+      <a href="https://github.com/MustafaMohammedain/sort/issues">Report an issue</a>
+    </span>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

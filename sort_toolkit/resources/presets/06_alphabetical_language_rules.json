@@ -1,0 +1,19 @@
+{
+  "name": "Alphabetical, language rules (choose the name field)",
+  "levels": [
+    {
+      "criterion": "attribute",
+      "params": {
+        "field": ""
+      },
+      "descending": false,
+      "nulls_first": false,
+      "text_mode": "locale",
+      "locale": ""
+    }
+  ],
+  "numbering": {
+    "field": "sort_order"
+  },
+  "version": 1
+}

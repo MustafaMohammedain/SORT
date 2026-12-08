@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SORT — GeoTools Logo &amp; Brand Studio</title>
+  <style>
+    :root {
+      --bg-0: #0c0e11;
+      --bg-1: #13161b;
+      --bg-2: #1b1f27;
+      --bg-3: #252a34;
+      --bd: #2a303b;
+      --bd-strong: #3b4352;
+      --fg: #f1f4f8;
+      --sub: #9aa5b4;
+      --accent: #fa1228;
+      --accent-dim: rgba(250, 18, 40, 0.14);
+      --pill-bg: #252a34;
+    }
+    body.light {
+      --bg-0: #eef1f5;
+      --bg-1: #f7f9fb;
+      --bg-2: #ffffff;
+      --bg-3: #e5e9ef;
+      --bd: #d4dbe4;
+      --bd-strong: #b6c0cb;
+      --fg: #0f1722;
+      --sub: #5d6b7a;
+      --accent: #e01327;
+      --accent-dim: rgba(224, 19, 39, 0.10);
+      --pill-bg: #eef1f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-0);
+      color: var(--fg);
+      line-height: 1.45;
+      transition: background 0.15s, color 0.15s;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; background: var(--bg-2); border: 1px solid var(--bd); border-radius: 12px;
+    }
+    .titleblock h1 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .titleblock p { margin: 2px 0 0; font-size: 0.82rem; color: var(--sub); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      appearance: none; font: inherit; font-size: 0.8rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--bd-strong);
+      background: var(--bg-1); color: var(--fg); cursor: pointer;
+    }
+    .btn.active { background: var(--fg); color: var(--bg-2); border-color: var(--fg); }
+    .btn.compare-on { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+    }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 12px; padding: 18px 14px 16px; border-radius: 12px;
+      background: var(--bg-2); border: 1px solid var(--bd); color: var(--fg); cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card.selected { border: 2px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+    .badge {
+      position: absolute; top: 10px; right: 10px; font-size: 0.68rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .badge.primary { background: var(--accent); color: #ffffff; }
+    .badge.alt { background: var(--bg-3); color: var(--sub); border: 1px solid var(--bd-strong); }
+    .scales { display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding-top: 12px; }
+    .s64 { width: 64px; height: 64px; }
+    .s32 { width: 32px; height: 32px; }
+    .s24 { width: 24px; height: 24px; }
+    .s16 { width: 16px; height: 16px; }
+    .card h2 { margin: 0; font-size: 0.9rem; font-weight: 700; }
+    .card p { margin: 0; font-size: 0.78rem; color: var(--sub); }
+    .strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 18px; border-radius: 12px;
+      background: var(--bg-2); border: 1px solid var(--bd);
+    }
+    .toolbar-preview {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--pill-bg); border: 1px solid var(--bd-strong);
+      border-radius: 999px; padding: 5px 14px 5px 8px;
+    }
+    .toolbar-preview .ico { width: 24px; height: 24px; }
+    .toolbar-preview span { font-size: 0.84rem; font-weight: 600; }
+    .lineup { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .lineup-label { font-size: 0.78rem; color: var(--sub); font-weight: 600; }
+    .sibling { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .sibling .ico { width: 28px; height: 28px; }
+    .sibling .dot { width: 20px; height: 3px; border-radius: 999px; background: transparent; }
+    .sibling.current .dot { background: var(--accent); }
+    .meta { font-size: 0.76rem; color: var(--sub); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="titleblock">
+        <h1>SORT — GeoTools Logo &amp; Brand Studio</h1>
+        <p>Cool Silver #b6c0cb · GeoTools Crimson #fa1228 · Pure White #ffffff knockouts · 64×64 flat vector, safe zone [5, 59]</p>
+      </div>
+      <div class="controls">
+        <button id="btnDark" type="button" class="btn active">Dark Surface</button>
+        <button id="btnLight" type="button" class="btn">Light Surface</button>
+        <button id="btnCompare" type="button" class="btn">vs Legacy Icon</button>
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="strip" class="strip"></div>
+
+    <div class="meta">
+      Locked Primary: <b>V3-N1. Numbered Tour</b> (<code>assets/icon.svg</code>, <code>sort_toolkit/resources/sort.svg</code>) · Optional Alt: <b>V5-N2B. Pure Open 1·2·3</b> (<code>assets/icon-alt-v5n2b.svg</code>)
+    </div>
+  </div>
+
+  <script>
+    const LEGACY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <rect x="6" y="9" width="16" height="9" rx="2" fill="#1b7f79"/>
+      <rect x="6" y="23" width="26" height="9" rx="2" fill="#1b7f79"/>
+      <rect x="6" y="37" width="36" height="9" rx="2" fill="#1b7f79"/>
+      <rect x="6" y="51" width="46" height="9" rx="2" fill="#1b7f79" opacity="0.55"/>
+      <path d="M27 13.5 H50 V41.5" fill="none" stroke="#e6550d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M43 38 L50 48 L57 38 Z" fill="#e6550d"/>
+      <circle cx="27" cy="13.5" r="3.5" fill="#e6550d"/>
+    </svg>`;
+
+    const CONCEPTS = [
+      {
+        id: 'V3-N1',
+        badge: 'Primary',
+        badgeClass: 'primary',
+        title: 'V3-N1. Numbered Tour',
+        note: 'Spatial sequence path threading 1·2·3 waypoint badges',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <g fill="none" stroke="#fa1228" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 47 L21 16 L48 25 V52"/>
+            <path d="M42 46.5 L48 53 L54 46.5"/>
+          </g>
+          <circle cx="16" cy="47" r="10.4" fill="#fa1228"/>
+          <path d="M13.6 44.3 L16.2 41.8 V52.2 M13.4 52.2 H19.0" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="21" cy="16" r="10.4" fill="#b6c0cb"/>
+          <path d="M17.8 13.7 C17.8 11.0 24.2 11.0 24.2 13.9 C24.2 16.0 21.4 17.6 17.7 21.0 H24.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="48" cy="25" r="10.4" fill="#b6c0cb"/>
+          <path d="M44.9 21.8 C45.2 19.6 51.0 19.6 51.0 22.3 C51.0 24.1 49.0 24.9 47.2 24.9 C49.4 24.9 51.3 25.9 51.3 28.0 C51.3 30.8 45.1 30.9 44.7 28.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+      },
+      {
+        id: 'V5-N2B',
+        badge: 'Optional Alt',
+        badgeClass: 'alt',
+        title: 'V5-N2B. Pure Open 1·2·3',
+        note: 'Bold open 1·2·3 numerals + symmetric ↑↓ sort arrows',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <path d="M13.6 11.4 L17.2 8.2 V19.6 M13.4 19.6 H21.0" fill="none" stroke="#fa1228" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.6 29.5 C12.6 26.0 21.6 26.0 21.6 29.7 C21.6 32.1 17.6 34.1 12.4 37.9 H21.8" fill="none" stroke="#b6c0cb" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.9 47.0 C13.3 44.3 21.4 44.3 21.4 47.5 C21.4 49.4 18.9 50.3 16.5 50.3 C19.4 50.3 21.8 51.6 21.8 53.9 C21.8 56.8 13.2 57.0 12.7 54.3" fill="none" stroke="#b6c0cb" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="none" stroke="#b6c0cb" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M37.5 51.5 V12.5"/>
+            <path d="M32.5 18 L37.5 12.2 L42.5 18"/>
+          </g>
+          <g fill="none" stroke="#fa1228" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M51.5 12.5 V51.5"/>
+            <path d="M46.5 46 L51.5 51.8 L56.5 46"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 'V3',
+        badge: 'Finalist',
+        badgeClass: 'alt',
+        title: 'V3. Constellation',
+        note: 'Unnumbered spatial sequence path across vector features',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <g fill="none" stroke="#fa1228" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 48 L15 20 L37 11 L53 28 L39 49"/>
+            <path d="M47.5 45.6 L39 49 L38.8 39.9"/>
+          </g>
+          <circle cx="12" cy="48" r="6.2" fill="#fa1228"/>
+          <circle cx="12" cy="48" r="2.4" fill="#ffffff"/>
+          <g fill="#b6c0cb">
+            <circle cx="15" cy="20" r="5.8"/>
+            <circle cx="37" cy="11" r="5.8"/>
+            <circle cx="53" cy="28" r="5.8"/>
+          </g>
+        </svg>`
+      }
+    ];
+
+    const SIBLINGS = [
+      {
+        name: 'Flight Planner',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M31 10 H15 Q10.5 10 9.8 14.4 L6.8 49.4 Q6.4 54 11 54.5 L47.5 55.5 Q52 55.6 52.6 51.2 L54 37.5" fill="none" stroke="#b6c0cb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 45.5 H31 A6.5 6.5 0 0 0 31 32.5 H22 A6.5 6.5 0 0 1 22 19.5 H27.5" fill="none" stroke="#fa1228" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="45.5" r="3.9" fill="#fa1228"/><path d="M61 19.5 C61 17.6 58 16.8 53 16.8 L44.5 6.2 H40.5 L44.7 16.8 H38.5 L35.4 12.7 H32.8 L35 19.5 L32.8 26.3 H35.4 L38.5 22.2 H44.7 L40.5 32.8 H44.5 L53 22.2 C58 22.2 61 21.4 61 19.5 Z" fill="#fa1228" stroke="#fa1228" stroke-width="1" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'Divide Polygon',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#b6c0cb" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 24.5 L14.5 11.5 Q15.5 9.5 18 9.2 L25 8.5"/><path d="M39.5 7.2 L47.5 6.5 Q49.8 6.4 50.8 8.6 L56 22.5"/><path d="M55.5 39.5 L49.5 53.2 Q48.5 55.2 46.2 55.4 L39 55.8"/><path d="M25 56.5 L16.8 57 Q14.5 57.1 13.5 54.8 L8.5 41"/></g><line x1="32" y1="6.5" x2="32" y2="57.5" stroke="#fa1228" stroke-width="4.8" stroke-linecap="round"/><line x1="6.5" y1="32" x2="57.5" y2="31.5" stroke="#fa1228" stroke-width="4.8" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: 'DMS-DD Converter',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="3" y="4" width="38" height="24" rx="6.5" fill="#b6c0cb"/><circle cx="12.5" cy="16.5" r="4.3" fill="none" stroke="#ffffff" stroke-width="3"/><path d="M23.5 11 L21.8 18.2 M31 11 L29.3 18.2 M36.2 11 L34.5 18.2" fill="none" stroke="#ffffff" stroke-width="2.9" stroke-linecap="round"/><rect x="29" y="34" width="32" height="26" rx="6.5" fill="#fa1228"/><circle cx="39.5" cy="51.5" r="3" fill="#ffffff"/><circle cx="49.5" cy="45" r="4.8" fill="none" stroke="#ffffff" stroke-width="3.2"/><path d="M45.5 12 H50 Q55 12 55 17 V27 M50 22.5 L55 28 L60 22.5" fill="none" stroke="#fa1228" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 51 H14 Q9 51 9 46 V35.5 M4 40 L9 34.5 L14 40" fill="none" stroke="#b6c0cb" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'Raster Shifter',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#b6c0cb" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 34 V26.5 Q5.5 23.5 8.5 23.5 H16"/><path d="M5.5 49 V55.5 Q5.5 58.5 8.5 58.5 H16"/><path d="M31 58.5 H37.5 Q40.5 58.5 40.5 55.5 V49"/></g><g fill="#fa1228"><rect x="24" y="4" width="16.5" height="16.5" rx="3.8"/><rect x="43.5" y="4" width="16.5" height="16.5" rx="3.8"/><rect x="24" y="23.5" width="16.5" height="16.5" rx="3.8"/><rect x="43.5" y="23.5" width="16.5" height="16.5" rx="3.8"/></g><path d="M10.5 53.5 L20.8 43.2" fill="none" stroke="#fa1228" stroke-width="4.8" stroke-linecap="round"/><path d="M12.5 42.6 L21.6 42.4 L21.4 51.5" fill="none" stroke="#fa1228" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'Raster Optimizer',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M8 21 V11 Q8 8 11 8 H21" fill="none" stroke="#b6c0cb" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 8 L47.5 16.5 M47.5 9.5 V16.5 H54.5 M8 56 L16.5 47.5 M16.5 54.5 V47.5 H9.5" fill="none" stroke="#fa1228" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#b6c0cb" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 30 L30.5 37.5 L45.5 30"/><path d="M18.5 39 L30.5 45 L42.5 39"/></g><g fill="#fa1228" stroke="#fa1228" stroke-width="0.7" stroke-linejoin="round"><polygon points="30.5,14.35 36.7,17.45 30.5,20.55 24.3,17.45"/><polygon points="39.6,18.9 45.8,22 39.6,25.1 33.4,22"/><polygon points="21.4,18.9 27.6,22 21.4,25.1 15.2,22"/><polygon points="30.5,23.45 36.7,26.55 30.5,29.65 24.3,26.55"/></g><g fill="none" stroke="#fa1228" stroke-width="3.9" stroke-linecap="round"><path d="M41.5 56 A15.5 15.5 0 0 1 56 41.5"/><path d="M48.9 56 A8.2 8.2 0 0 1 56 48.9"/></g></svg>`
+      },
+      {
+        name: 'Raster Merger',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#b6c0cb"><rect x="6" y="6" width="11.2" height="11.2" rx="2.5"/><rect x="19.6" y="6" width="11.2" height="11.2" rx="2.5"/><rect x="33.2" y="6" width="11.2" height="11.2" rx="2.5"/><rect x="6" y="19.6" width="11.2" height="11.2" rx="2.5"/><rect x="6" y="33.2" width="11.2" height="11.2" rx="2.5"/><path d="M21 43 A4.8 4.8 0 0 1 19.6 39.6 V24.4 A4.8 4.8 0 0 1 24.4 19.6 H39.6 A4.8 4.8 0 0 1 43 21 Z"/></g><g fill="#fa1228"><rect x="46.8" y="19.6" width="11.2" height="11.2" rx="2.5"/><rect x="46.8" y="33.2" width="11.2" height="11.2" rx="2.5"/><rect x="19.6" y="46.8" width="11.2" height="11.2" rx="2.5"/><rect x="33.2" y="46.8" width="11.2" height="11.2" rx="2.5"/><rect x="46.8" y="46.8" width="11.2" height="11.2" rx="2.5"/><path d="M43 21 A4.8 4.8 0 0 1 44.4 24.4 V39.6 A4.8 4.8 0 0 1 39.6 44.4 H24.4 A4.8 4.8 0 0 1 21 43 Z"/></g><path d="M25.5 38.5 L38.5 25.5" fill="none" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/><path d="M25 31.2 L31.2 25 M32.8 39 L39 32.8" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: 'ChromaOrtho',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M7 40 C13 40 16 14 24 14 C32 14 35 40 41 40" fill="none" stroke="#b6c0cb" stroke-width="4.6" stroke-linecap="round"/><path d="M23 40 C29 40 32 14 40 14 C48 14 51 40 57 40" fill="none" stroke="#fa1228" stroke-width="4.8" stroke-linecap="round"/><rect x="8.8" y="48.8" width="9.4" height="6.4" rx="1.6" fill="none" stroke="#b6c0cb" stroke-width="3.6"/><rect x="25.5" y="47" width="13" height="10" rx="2.8" fill="#b6c0cb"/><rect x="44" y="47" width="13" height="10" rx="2.8" fill="#fa1228"/></svg>`
+      }
+    ];
+
+    let selectedId = 'V3-N1';
+    let showLegacy = false;
+
+    const grid = document.getElementById('grid');
+    const strip = document.getElementById('strip');
+    const btnDark = document.getElementById('btnDark');
+    const btnLight = document.getElementById('btnLight');
+    const btnCompare = document.getElementById('btnCompare');
+
+    function render() {
+      grid.innerHTML = CONCEPTS.map(c => {
+        const isSel = !showLegacy && c.id === selectedId;
+        const badge = c.badge ? `<span class="badge ${c.badgeClass}">${c.badge}</span>` : '';
+        return `
+          <button type="button" class="card ${isSel ? 'selected' : ''}" data-id="${c.id}">
+            ${badge}
+            <div class="scales">
+              <div class="s64" title="64 px">${c.svg}</div>
+              <div class="s32" title="32 px">${c.svg}</div>
+              <div class="s24" title="24 px">${c.svg}</div>
+              <div class="s16" title="16 px">${c.svg}</div>
+            </div>
+            <div>
+              <h2>${c.title}</h2>
+              <p>${c.note}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.card').forEach(btn => {
+        btn.onclick = () => {
+          selectedId = btn.dataset.id;
+          showLegacy = false;
+          render();
+        };
+      });
+
+      const active = CONCEPTS.find(c => c.id === selectedId) || CONCEPTS[0];
+      const activeSvg = showLegacy ? LEGACY_SVG : active.svg;
+      const label = showLegacy ? 'Legacy Icon (Teal/Orange)' : active.title;
+
+      strip.innerHTML = `
+        <div class="toolbar-preview" title="${label}">
+          <div class="ico">${activeSvg}</div>
+          <span>SORT · ${label}</span>
+        </div>
+        <div class="lineup">
+          <span class="lineup-label">GeoTools Lineup:</span>
+          ${SIBLINGS.map(s => `<div class="sibling" title="${s.name}"><div class="ico">${s.svg}</div><div class="dot"></div></div>`).join('')}
+          <div class="sibling current" title="SORT (${label})"><div class="ico">${activeSvg}</div><div class="dot"></div></div>
+        </div>
+      `;
+
+      btnCompare.classList.toggle('compare-on', showLegacy);
+    }
+
+    btnDark.onclick = () => {
+      document.body.classList.remove('light');
+      btnDark.classList.add('active');
+      btnLight.classList.remove('active');
+    };
+    btnLight.onclick = () => {
+      document.body.classList.add('light');
+      btnLight.classList.add('active');
+      btnDark.classList.remove('active');
+    };
+    btnCompare.onclick = () => {
+      showLegacy = !showLegacy;
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>

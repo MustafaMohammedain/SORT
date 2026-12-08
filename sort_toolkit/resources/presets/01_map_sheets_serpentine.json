@@ -1,0 +1,22 @@
+{
+  "name": "Map sheets: serpentine from top-left",
+  "levels": [
+    {
+      "criterion": "reading_order",
+      "params": {
+        "start_corner": "TL",
+        "serpentine": true,
+        "point_mode": "centroid"
+      },
+      "descending": false,
+      "nulls_first": false,
+      "text_mode": "natural",
+      "locale": ""
+    }
+  ],
+  "numbering": {
+    "field": "sheet_no",
+    "template": "S{n:03d}"
+  },
+  "version": 1
+}

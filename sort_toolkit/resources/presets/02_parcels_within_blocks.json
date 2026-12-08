@@ -1,0 +1,26 @@
+{
+  "name": "Parcels within blocks (choose the block field)",
+  "levels": [
+    {
+      "criterion": "reading_order",
+      "params": {
+        "start_corner": "TL",
+        "point_mode": "point_on_surface"
+      },
+      "descending": false,
+      "nulls_first": false,
+      "text_mode": "natural",
+      "locale": ""
+    }
+  ],
+  "partition": {
+    "fields": [],
+    "order": "key_asc"
+  },
+  "numbering": {
+    "field": "parcel_id",
+    "template": "{group}-P{n:03d}",
+    "restart_per_group": true
+  },
+  "version": 1
+}

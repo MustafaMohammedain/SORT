@@ -1,0 +1,21 @@
+{
+  "name": "Field visit order (nearest-neighbour path)",
+  "levels": [
+    {
+      "criterion": "nn_chain",
+      "params": {
+        "start": "TL",
+        "two_opt": true,
+        "time_budget": 3.0
+      },
+      "descending": false,
+      "nulls_first": false,
+      "text_mode": "natural",
+      "locale": ""
+    }
+  ],
+  "numbering": {
+    "field": "visit_no"
+  },
+  "version": 1
+}

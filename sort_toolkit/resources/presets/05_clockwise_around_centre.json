@@ -1,0 +1,20 @@
+{
+  "name": "Clockwise around the centre, from north",
+  "levels": [
+    {
+      "criterion": "angle",
+      "params": {
+        "start_azimuth": 0.0,
+        "direction": "clockwise"
+      },
+      "descending": false,
+      "nulls_first": false,
+      "text_mode": "natural",
+      "locale": ""
+    }
+  ],
+  "numbering": {
+    "field": "sort_order"
+  },
+  "version": 1
+}

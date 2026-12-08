@@ -1,0 +1,21 @@
+{
+  "name": "Largest area first",
+  "levels": [
+    {
+      "criterion": "measure",
+      "params": {
+        "measure": "area",
+        "geodesic": "auto"
+      },
+      "descending": true,
+      "nulls_first": false,
+      "text_mode": "natural",
+      "locale": ""
+    }
+  ],
+  "numbering": {
+    "field": "size_rank",
+    "mode": "competition"
+  },
+  "version": 1
+}

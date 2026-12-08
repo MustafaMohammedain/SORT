@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SORT Alternate — Pure Open 1·2·3 (V5-N2B)">
+  <title>SORT Alternate — Pure Open 1·2·3 (V5-N2B)</title>
+  <path d="M13.6 11.4 L17.2 8.2 V19.6 M13.4 19.6 H21.0" fill="none" stroke="#fa1228" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.6 29.5 C12.6 26.0 21.6 26.0 21.6 29.7 C21.6 32.1 17.6 34.1 12.4 37.9 H21.8" fill="none" stroke="#b6c0cb" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.9 47.0 C13.3 44.3 21.4 44.3 21.4 47.5 C21.4 49.4 18.9 50.3 16.5 50.3 C19.4 50.3 21.8 51.6 21.8 53.9 C21.8 56.8 13.2 57.0 12.7 54.3" fill="none" stroke="#b6c0cb" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="none" stroke="#b6c0cb" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37.5 51.5 V12.5"/>
+    <path d="M32.5 18 L37.5 12.2 L42.5 18"/>
+  </g>
+  <g fill="none" stroke="#fa1228" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M51.5 12.5 V51.5"/>
+    <path d="M46.5 46 L51.5 51.8 L56.5 46"/>
+  </g>
+</svg>

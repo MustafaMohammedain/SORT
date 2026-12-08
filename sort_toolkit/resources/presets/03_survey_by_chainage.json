@@ -1,0 +1,31 @@
+{
+  "name": "Survey points by road chainage (choose the road layer)",
+  "levels": [
+    {
+      "criterion": "chainage",
+      "params": {
+        "layer": ""
+      },
+      "descending": false,
+      "nulls_first": false,
+      "text_mode": "natural",
+      "locale": ""
+    },
+    {
+      "criterion": "offset",
+      "params": {
+        "layer": ""
+      },
+      "descending": false,
+      "nulls_first": false,
+      "text_mode": "natural",
+      "locale": ""
+    }
+  ],
+  "numbering": {
+    "field": "station",
+    "write_value_field": true,
+    "value_field": "chainage"
+  },
+  "version": 1
+}
