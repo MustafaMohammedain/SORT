@@ -185,6 +185,14 @@ class MapCanvas(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         th = theme.palette(self._theme_name)
         p.fillRect(self.rect(), QColor(th["map_bg"]))
+        # Subtle drafting dot grid for cartographic depth
+        grid_col = QColor(th["map_grid"])
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QBrush(grid_col))
+        step = 36
+        for gx in range(step // 2, self.width(), step):
+            for gy in range(step // 2, self.height(), step):
+                p.drawEllipse(QPointF(gx, gy), 1.1, 1.1)
         if self.extent is None:
             p.setPen(QColor(th["muted"]))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.message)

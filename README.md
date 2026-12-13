@@ -2,7 +2,8 @@
   <img src="assets/icon.svg" alt="SORT logo" width="96" height="96" />
 </p>
 
-<h1 align="center">SORT — Spatial Ordering &amp; Ranking Toolkit</h1>
+<h1 align="center">SORT</h1>
+<p align="center"><strong>Spatial Ordering &amp; Ranking Toolkit</strong></p>
 
 <p align="center">
   <b>Sort, number, and sequence vector features by any criterion — with unlimited levels, groups, language-aware text order, formatted IDs, non-destructive outputs, and Processing algorithms</b><br/>
@@ -18,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://mustafamohammedain.github.io/sort/">Complete Web Guide</a> ·
+  <a href="https://mustafamohammedain.github.io/SORT/">Complete Web Guide</a> ·
   <a href="docs/index.html">Local Docs</a> ·
   <a href="sample_data/README.md">Sample Data</a> ·
   <a href="#install">Install</a> ·
@@ -31,10 +32,10 @@
 ---
 
 <p align="center">
-  <img src="docs/assets/img/desktop-preview.png" alt="SORT Desktop (Light theme) numbering parcels block by block in serpentine reading order, with the Quick Sort rail and collapsible advanced cards" width="100%" />
+  <img src="docs/assets/img/desktop-preview-dark.png" alt="SORT Desktop (Dark theme) running a one-click East / North sort on points_simple" width="100%" />
 </p>
 <p align="center">
-  <img src="docs/assets/img/desktop-preview-dark.png" alt="SORT Desktop (Dark theme) running a one-click East / North sort on points_simple" width="100%" />
+  <img src="docs/assets/img/desktop-preview.png" alt="SORT Desktop (Light theme) running a Grid zig-zag sort on points_simple" width="100%" />
 </p>
 
 ## Simple First, Power When You Need It
@@ -95,7 +96,7 @@ SORT opens in **Simple mode** with a one-click **Quick Sort** rail for the tasks
 <a id="install"></a>
 ## Install the QGIS plugin
 
-1. Download [`sort_toolkit-0.1.0.zip`](https://github.com/MustafaMohammedain/sort/releases/latest) (or build it with `python scripts/build_zip.py`).
+1. Download [`sort_toolkit-0.1.0.zip`](https://github.com/MustafaMohammedain/SORT/releases/latest) (or build it with `python scripts/build_zip.py`).
 2. In QGIS: **Plugins ▸ Manage and Install Plugins ▸ Install from ZIP**.
 3. Choose `sort_toolkit-0.1.0.zip`.
 4. Open the panel from **Vector ▸ SORT** or the toolbar icon.

@@ -390,24 +390,7 @@ def render_desktop_screenshots(app):
     win.show()
     app.processEvents()
 
-    # 1. Light theme: parcels grouped serpentine
-    win._apply_theme("light")
-    win.open_path(PACK, "parcels")
-    sp = S.normalize({
-        "levels": [S.new_level("reading_order", start_corner="TL", serpentine=True, point_mode="point_on_surface")],
-        "partition": {"fields": ["block"]},
-        "numbering": {"field": "parcel_id", "template": "{@block}-P{n:02d}", "restart_per_group": True},
-    })
-    win.load_spec(sp)
-    win.preview()
-    _wait_sort(app, win)
-    win.canvas.zoom_full()
-    app.processEvents()
-    light_path = os.path.join(IMG_DIR, "desktop-preview.png")
-    win.grab().save(light_path)
-    print("Saved", light_path)
-
-    # 2. Dark theme: points_simple with East / North sort
+    # 1. Dark theme (primary hero): points_simple with East / North sort
     win._apply_theme("dark")
     win.open_path(SIMPLE, "points_simple")
     win.load_spec(S.normalize({
@@ -417,11 +400,38 @@ def render_desktop_screenshots(app):
     }))
     win.preview()
     _wait_sort(app, win)
+    win.out_path.blockSignals(True)
+    win.out_path.setText(r"C:\Projects\points_simple_sorted.gpkg")
+    win.out_path.blockSignals(False)
+    win.live_check.blockSignals(True)
+    win.live_check.setChecked(True)
+    win.live_check.blockSignals(False)
     win.canvas.zoom_full()
     app.processEvents()
     dark_path = os.path.join(IMG_DIR, "desktop-preview-dark.png")
     win.grab().save(dark_path)
     print("Saved", dark_path)
+
+    # 2. Light theme: points_simple with Grid zig-zag sort
+    win._apply_theme("light")
+    win.open_path(SIMPLE, "points_simple")
+    win.load_spec(S.normalize({
+        "levels": [S.new_level("reading_order", start_corner="TL", axis="rows", serpentine=True, rotation=0.0)],
+        "numbering": {"field": "sort_order"},
+    }))
+    win.preview()
+    _wait_sort(app, win)
+    win.out_path.blockSignals(True)
+    win.out_path.setText(r"C:\Projects\points_simple_grid.gpkg")
+    win.out_path.blockSignals(False)
+    win.live_check.blockSignals(True)
+    win.live_check.setChecked(True)
+    win.live_check.blockSignals(False)
+    win.canvas.zoom_full()
+    app.processEvents()
+    light_path = os.path.join(IMG_DIR, "desktop-preview.png")
+    win.grab().save(light_path)
+    print("Saved", light_path)
 
     win.close()
 

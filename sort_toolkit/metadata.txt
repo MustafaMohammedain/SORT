@@ -11,9 +11,9 @@ about=SORT (Spatial Ordering & Ranking Toolkit) orders vector features with any 
     Group by fields or an expression to sort and number within groups (spatial orders are computed per group). Language-aware text ordering via Qt collation, natural sort, case/accent-insensitive sort.
     Numbering: row number, competition rank or dense rank, start/step, ID templates such as {group}-P{n:03d}.
     Outputs: write in place as one undo step, new sorted layer (memory or file), feature rendering order, attribute table sort, sequence path layer, select the first N features, on-map preview. Processing algorithms for models and batch runs. A standalone desktop app (no QGIS needed) is available from the repository.
-tracker=https://github.com/MustafaMohammedain/sort/issues
-repository=https://github.com/MustafaMohammedain/sort
-homepage=https://mustafamohammedain.github.io/sort/
+tracker=https://github.com/MustafaMohammedain/SORT/issues
+repository=https://github.com/MustafaMohammedain/SORT
+homepage=https://mustafamohammedain.github.io/SORT/
 hasProcessingProvider=yes
 tags=sort, order, ordering, number, numbering, rank, sequence, serpentine, boustrophedon, hilbert, natural sort, attribute table, vector
 category=Vector
