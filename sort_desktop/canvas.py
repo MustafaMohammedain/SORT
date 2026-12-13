@@ -22,11 +22,30 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QWidget
 
-PATH_COLOR = QColor(230, 85, 13)
-DOT_COLOR = QColor(27, 127, 121)
-FEATURE_FILL = QColor(182, 192, 203, 90)
+from . import theme
+
+PATH_COLOR = QColor(212, 32, 41)
+DOT_COLOR = QColor(14, 27, 36)
+FEATURE_FILL = QColor(182, 192, 203, 95)
 FEATURE_LINE = QColor(110, 122, 135)
 FIRST_COLOR = QColor(250, 18, 40)
+LAST_COLOR = QColor(29, 117, 67)
+GROUP_COLORS_LIGHT = [
+    QColor("#d42029"),  # GeoTools crimson
+    QColor("#1b7f79"),  # teal
+    QColor("#2b6cb0"),  # slate blue
+    QColor("#c97a16"),  # amber
+    QColor("#6d4aff"),  # violet
+    QColor("#1d7543"),  # emerald
+]
+GROUP_COLORS_DARK = [
+    QColor("#ff5a63"),
+    QColor("#4fd1c5"),
+    QColor("#63b3ed"),
+    QColor("#f6ad55"),
+    QColor("#a78bfa"),
+    QColor("#63cf94"),
+]
 MAX_DRAW = 200000
 
 
@@ -55,7 +74,12 @@ class MapCanvas(QWidget):
         self._center = (0.0, 0.0)
         self._drag = None
         self._pick = None
+        self._theme_name = "light"
         self.message = "Open a vector file to start."
+
+    def set_theme(self, theme_name):
+        self._theme_name = theme_name
+        self.update()
 
     # -- data -------------------------------------------------------------------
     def set_geometries(self, geoms):
@@ -159,66 +183,94 @@ class MapCanvas(QWidget):
     def paintEvent(self, event):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        pal = self.palette()
-        p.fillRect(self.rect(), pal.base())
+        th = theme.palette(self._theme_name)
+        p.fillRect(self.rect(), QColor(th["map_bg"]))
         if self.extent is None:
-            p.setPen(pal.placeholderText().color())
+            p.setPen(QColor(th["muted"]))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, self.message)
             p.end()
             return
         t = self._transform()
         p.setTransform(t)
-        pen = QPen(FEATURE_LINE)
+        feat_line = QColor(th["feat_line"])
+        feat_fill = QColor(*th["feat_fill"])
+        pen = QPen(feat_line)
         pen.setCosmetic(True)
-        pen.setWidthF(0.8)
+        pen.setWidthF(0.9)
         p.setPen(pen)
-        p.setBrush(QBrush(FEATURE_FILL))
+        p.setBrush(QBrush(feat_fill))
         p.drawPath(self.polys)
         p.setBrush(Qt.BrushStyle.NoBrush)
-        pen.setWidthF(1.2)
+        pen.setWidthF(1.3)
         p.setPen(pen)
         p.drawPath(self.lines)
         p.resetTransform()
         if len(self.points):
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QBrush(FEATURE_LINE))
+            p.setBrush(QBrush(feat_line))
             for x, y in self.points[:MAX_DRAW]:
                 q = t.map(QPointF(x, y))
-                p.drawEllipse(q, 2.6, 2.6)
+                p.drawEllipse(q, 2.8, 2.8)
         if self.runs:
-            self._paint_order(p, t)
+            self._paint_order(p, t, th)
         p.end()
 
-    def _paint_order(self, p, t):
+    def _paint_order(self, p, t, th):
         font = QFont(self.font())
-        font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
+        font.setPointSizeF(max(7.5, font.pointSizeF() - 1))
         font.setBold(True)
         fm = QFontMetrics(font)
         p.setFont(font)
         labels_left = self.max_labels
         placed = []
-        for _, run in self.runs:
+        gcolors = GROUP_COLORS_DARK if self._theme_name == "dark" else GROUP_COLORS_LIGHT
+        multi_group = len(self.runs) > 1
+        label_bg = QColor(*th["label_bg"])
+        label_border = QColor(th["label_border"])
+        label_text = QColor(th["label_text"])
+        dot_col = QColor(th["dot_color"])
+        first_col = QColor(th["first_color"])
+        last_col = QColor(th["last_color"])
+        ring_pen = QPen(QColor(th["surface"]), 1.4)
+
+        for ridx, (_, run) in enumerate(self.runs):
+            path_col = gcolors[ridx % len(gcolors)] if multi_group else QColor(th["path_color"])
             screen = [(t.map(QPointF(x, y)), lab) for x, y, lab in run]
             if self.show_path and len(screen) > 1:
-                pen = QPen(PATH_COLOR, 2.0)
+                pen = QPen(path_col, 2.1)
                 pen.setCapStyle(Qt.PenCapStyle.RoundCap)
                 pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
                 p.setPen(pen)
                 p.setBrush(Qt.BrushStyle.NoBrush)
                 p.drawPolyline(QPolygonF([q for q, _ in screen]))
-                p.setBrush(QBrush(PATH_COLOR))
+                p.setBrush(QBrush(path_col))
                 p.setPen(Qt.PenStyle.NoPen)
                 for (a, _), (b, _) in zip(screen, screen[1:]):
                     self._arrow(p, a, b)
+            last_i = len(screen) - 1
             for i, (q, lab) in enumerate(screen):
-                p.setPen(QPen(QColor(255, 255, 255), 1.2))
-                p.setBrush(QBrush(FIRST_COLOR if i == 0 else DOT_COLOR))
-                p.drawEllipse(q, 4.2 if i == 0 else 3.4, 4.2 if i == 0 else 3.4)
+                if i == 0:
+                    # Start marker: crimson ring + solid core
+                    p.setPen(QPen(path_col if multi_group else first_col, 2.0))
+                    p.setBrush(QBrush(QColor(th["surface"])))
+                    p.drawEllipse(q, 6.2, 6.2)
+                    p.setPen(Qt.PenStyle.NoPen)
+                    p.setBrush(QBrush(path_col if multi_group else first_col))
+                    p.drawEllipse(q, 3.2, 3.2)
+                elif i == last_i and last_i > 0:
+                    # End marker: distinct green rounded square
+                    p.setPen(ring_pen)
+                    p.setBrush(QBrush(last_col))
+                    p.drawRoundedRect(QRectF(q.x() - 4.0, q.y() - 4.0, 8.0, 8.0), 2.0, 2.0)
+                else:
+                    p.setPen(ring_pen)
+                    p.setBrush(QBrush(path_col if multi_group else dot_col))
+                    p.drawEllipse(q, 3.3, 3.3)
                 if self.show_labels and labels_left > 0:
-                    w = fm.horizontalAdvance(lab) + 8
-                    h = fm.height() + 2
+                    w = fm.horizontalAdvance(lab) + 10
+                    h = fm.height() + 3
                     box = None
-                    for dx, dy in ((6, -h - 2), (6, 4), (-w - 6, -h - 2), (-w - 6, 4)):
+                    for dx, dy in ((7, -h - 3), (7, 5), (-w - 7, -h - 3), (-w - 7, 5)):
                         cand = QRectF(q.x() + dx, q.y() + dy, w, h)
                         if not any(cand.intersects(r) for r in placed[-400:]):
                             box = cand
@@ -227,10 +279,10 @@ class MapCanvas(QWidget):
                         continue
                     placed.append(box)
                     labels_left -= 1
-                    p.setPen(Qt.PenStyle.NoPen)
-                    p.setBrush(QBrush(QColor(255, 255, 255, 225)))
-                    p.drawRoundedRect(box, 3, 3)
-                    p.setPen(QColor(20, 28, 38))
+                    p.setPen(QPen(label_border, 0.8))
+                    p.setBrush(QBrush(label_bg))
+                    p.drawRoundedRect(box, 4.5, 4.5)
+                    p.setPen(label_text)
                     p.drawText(box, Qt.AlignmentFlag.AlignCenter, lab)
 
     @staticmethod

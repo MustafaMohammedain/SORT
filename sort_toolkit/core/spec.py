@@ -26,11 +26,12 @@ from .collation import TEXT_MODES
 SPEC_VERSION = 1
 
 
-def new_level(criterion_key="attribute", **params):
+def new_level(criterion_key="attribute", descending=False, nulls_first=False, **params):
+    """A level dict. `descending` and `nulls_first` are level options, not criterion params."""
     p = C.default_params(criterion_key)
     p.update(params)
-    return {"criterion": criterion_key, "params": p, "descending": False,
-            "nulls_first": False, "text_mode": "natural", "locale": ""}
+    return {"criterion": criterion_key, "params": p, "descending": bool(descending),
+            "nulls_first": bool(nulls_first), "text_mode": "natural", "locale": ""}
 
 
 def new_spec():

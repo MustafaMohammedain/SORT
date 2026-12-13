@@ -1,0 +1,27 @@
+{
+  "name": "Simple points: Easting (West → East), then Northing",
+  "levels": [
+    {
+      "criterion": "coordinate",
+      "descending": false,
+      "params": {
+        "axis": "x",
+        "point_mode": "centroid",
+        "crs": ""
+      }
+    },
+    {
+      "criterion": "coordinate",
+      "descending": true,
+      "params": {
+        "axis": "y",
+        "point_mode": "centroid",
+        "crs": ""
+      }
+    }
+  ],
+  "numbering": {
+    "field": "sort_order",
+    "template": "P{n:02d}"
+  }
+}

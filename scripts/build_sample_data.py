@@ -1,53 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Build the SORT Showcase sample pack:
-- sample_data/sort_demo_pack.gpkg (6 pre-shuffled vector layers in EPSG:32640)
-- sample_data/sort_demo_dem.tif (aligned Float32 DEM + corner NoData patch)
+"""Build the SORT Showcase sample pack (clean, well-spaced, non-overlapping zones):
+- sample_data/points_simple.gpkg   (20 well-spaced survey points for instant East/North & Grid trials)
+- sample_data/sort_demo_pack.gpkg  (6 pre-shuffled showcase layers in non-overlapping zones, EPSG:32640)
+- sample_data/sort_demo_dem.tif    (aligned Float32 DEM covering all zones + corner NoData patch)
+- sample_data/recipes/*.json       (4 simple ready-to-load JSON recipes)
 
-Run with OSGeo4W Python:
-    set QT_QPA_PLATFORM=offscreen
-    C:\\OSGeo4W\\bin\\python-qgis.bat scripts/build_sample_data.py
+Run with:
+    .venv-desktop\\Scripts\\python.exe scripts/build_sample_data.py
 """
 
+import json
 import math
 import os
 import random
-import sys
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from osgeo import gdal
-from qgis.core import (
-    QgsApplication,
-    QgsCoordinateReferenceSystem,
-    QgsFeature,
-    QgsField,
-    QgsFields,
-    QgsGeometry,
-    QgsProject,
-    QgsVectorFileWriter,
-    QgsVectorLayer,
-)
-
-try:
-    from qgis.PyQt.QtCore import QMetaType
-    def _field(name, kind):
-        if kind == "int":
-            return QgsField(name, QMetaType.Type.Int)
-        if kind == "double":
-            return QgsField(name, QMetaType.Type.Double)
-        return QgsField(name, QMetaType.Type.QString)
-except Exception:
-    from qgis.PyQt.QtCore import QVariant
-    def _field(name, kind):
-        if kind == "int":
-            return QgsField(name, QVariant.Int)
-        if kind == "double":
-            return QgsField(name, QVariant.Double)
-        return QgsField(name, QVariant.String)
-
-
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT_DIR = os.path.join(ROOT, "sample_data")
+RECIPES_DIR = os.path.join(OUT_DIR, "recipes")
+SIMPLE_PATH = os.path.join(OUT_DIR, "points_simple.gpkg")
 GPKG_PATH = os.path.join(OUT_DIR, "sort_demo_pack.gpkg")
 DEM_PATH = os.path.join(OUT_DIR, "sort_demo_dem.tif")
 CRS_AUTH = "EPSG:32640"
@@ -57,46 +29,40 @@ OY = 2600000.0
 
 
 def _elev(x, y):
-    dx = (x - OX) / 1000.0
-    dy = (y - OY) / 1000.0
-    return round(75.0 + 48.0 * math.sin(0.85 * dx) * math.cos(0.75 * dy) + 18.0 * dx - 12.0 * dy, 2)
+    dx = (x - OX) / 1200.0
+    dy = (y - OY) / 1200.0
+    return round(80.0 + 42.0 * math.sin(0.8 * dx) * math.cos(0.7 * dy) + 14.0 * dx - 10.0 * dy, 2)
 
 
-def _write_gpkg_layer(gpkg_path, layer_name, geom_uri, field_defs, rows, append=False):
-    crs = QgsCoordinateReferenceSystem(CRS_AUTH)
-    uri = "%s?crs=%s" % (geom_uri, CRS_AUTH)
-    mem = QgsVectorLayer(uri, layer_name, "memory")
-    pr = mem.dataProvider()
-    pr.addAttributes([_field(n, k) for n, k in field_defs])
-    mem.updateFields()
-    feats = []
-    for wkt, attrs in rows:
-        f = QgsFeature(mem.fields())
-        if wkt:
-            f.setGeometry(QgsGeometry.fromWkt(wkt))
-        f.setAttributes(attrs)
-        feats.append(f)
-    assert pr.addFeatures(feats)
-    mem.updateExtents()
+def build_points_simple():
+    """20 well-spaced survey points in 5 clean columns x 4 rows (120 m spacing).
 
-    opts = QgsVectorFileWriter.SaveVectorOptions()
-    opts.driverName = "GPKG"
-    opts.layerName = layer_name
-    opts.fileEncoding = "UTF-8"
-    if append:
-        opts.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteLayer
-    else:
-        opts.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteFile
-    res = QgsVectorFileWriter.writeAsVectorFormatV3(mem, gpkg_path, QgsProject.instance().transformContext(), opts)
-    if res[0] != QgsVectorFileWriter.WriterError.NoError:
-        raise RuntimeError("Failed writing %s: %s" % (layer_name, res[1]))
-    print("Wrote layer %-22s (%d features)" % (layer_name, len(feats)))
+    Columns share the same Easting so East / North sorting reads cleanly:
+    West → East by column, then North → South inside each column.
+    """
+    rng = random.Random(2026)
+    ox, oy = OX + 200.0, OY + 400.0
+    dx, dy = 120.0, 110.0
+    zones = ["North", "North", "South", "South"]
+    rows = []
+    idx = 0
+    for r in range(4):
+        for c in range(5):
+            idx += 1
+            px = ox + c * dx
+            py = oy - r * dy + rng.uniform(-6.0, 6.0)
+            elev = _elev(px, py)
+            wkt = "Point (%.2f %.2f)" % (px, py)
+            rows.append((wkt, ["PT-%02d" % idx, zones[r], elev]))
+    rng.shuffle(rows)
+    return ("Point", [("point_id", "str"), ("zone", "str"), ("elev_m", "double")], rows)
 
 
 def build_rotated_map_sheets():
-    rows, cols, size, rot = 6, 8, 120.0, 25.0
+    """Zone 1 (Top-Left): 48 map sheets (6x8 grid, 25 deg CCW)."""
+    rows, cols, size, rot = 6, 8, 130.0, 25.0
     a = math.radians(rot)
-    ox, oy = OX - 400.0, OY + 900.0
+    ox, oy = OX - 550.0, OY + 1450.0
 
     def rpt(x, y):
         return (ox + x * math.cos(a) - y * math.sin(a), oy + x * math.sin(a) + y * math.cos(a))
@@ -115,34 +81,32 @@ def build_rotated_map_sheets():
 
 
 def build_parcels():
+    """Zone 2 (Top-Right): 24 generously spaced parcels in BLK1-BLK3 so labels never overlap."""
     specs = [
-        # block 1
         ("BLK1", "Nizwa", 120.0, 1.0, 1.0),
-        ("BLK1", "Salalah", 90.0, 1.4, 0.9),
-        ("BLK1", "Muscat", 90.0, 0.8, 1.2),
-        ("BLK1", "Sohar", 145.0, 1.1, 1.1),
-        ("BLK1", "Sur", 75.0, 1.3, 0.8),
+        ("BLK1", "Salalah", 90.0, 1.3, 0.9),
+        ("BLK1", "Muscat", 90.0, 0.85, 1.15),
+        ("BLK1", "Sohar", 145.0, 1.1, 1.05),
+        ("BLK1", "Sur", 75.0, 1.25, 0.85),
         ("BLK1", "A10", 60.0, 0.9, 1.0),
-        ("BLK1", "A2", None, 1.2, 1.2),
-        ("BLK1", "A1", 110.0, 1.0, 0.7),
-        # block 2
-        ("BLK2", "Barka", 50.0, 1.3, 1.1),
-        ("BLK2", "B10", 60.0, 0.9, 1.3),
-        ("BLK2", "B2", None, 1.1, 0.8),
-        ("BLK2", "Seeb", 130.0, 1.5, 1.0),
-        ("BLK2", "Muttrah", 85.0, 0.8, 0.9),
-        ("BLK2", "Bawshar", 105.0, 1.2, 1.2),
-        ("BLK2", "Amerat", 70.0, 1.0, 1.4),
-        ("BLK2", "Quriyat", 95.0, 0.9, 0.8),
-        # block 3
-        ("BLK3", "Ibri", 115.0, 1.1, 1.1),
-        ("BLK3", "Bahla", 80.0, 1.3, 0.9),
-        ("BLK3", "Ibra", 140.0, 1.4, 1.3),
+        ("BLK1", "A2", None, 1.15, 1.15),
+        ("BLK1", "A1", 110.0, 1.0, 0.75),
+        ("BLK2", "Barka", 50.0, 1.25, 1.05),
+        ("BLK2", "B10", 60.0, 0.9, 1.25),
+        ("BLK2", "B2", None, 1.1, 0.85),
+        ("BLK2", "Seeb", 130.0, 1.4, 1.0),
+        ("BLK2", "Muttrah", 85.0, 0.85, 0.9),
+        ("BLK2", "Bawshar", 105.0, 1.15, 1.15),
+        ("BLK2", "Amerat", 70.0, 1.0, 1.3),
+        ("BLK2", "Quriyat", 95.0, 0.9, 0.85),
+        ("BLK3", "Ibri", 115.0, 1.1, 1.05),
+        ("BLK3", "Bahla", 80.0, 1.25, 0.9),
+        ("BLK3", "Ibra", 140.0, 1.35, 1.25),
         ("BLK3", "Samail", 90.0, 0.9, 1.0),
-        ("BLK3", "Shinas", 65.0, 1.0, 0.8),
-        ("BLK3", "Liwa", 125.0, 1.2, 1.2),
+        ("BLK3", "Shinas", 65.0, 1.0, 0.85),
+        ("BLK3", "Liwa", 125.0, 1.15, 1.15),
         ("BLK3", "Musannah", 100.0, 1.1, 1.0),
-        ("BLK3", "Suwaiq", 150.0, 1.5, 1.2),
+        ("BLK3", "Suwaiq", 150.0, 1.4, 1.15),
     ]
     items = []
     for idx, (blk, name, score, sx, sy) in enumerate(specs):
@@ -150,10 +114,11 @@ def build_parcels():
         local_i = idx % 8
         col = local_i % 4
         row = local_i // 4
-        x0 = OX + 650.0 + b_idx * 480.0 + col * 95.0
-        y0 = OY + 400.0 - row * 110.0
-        w = 60.0 * sx
-        h = 65.0 * sy
+        # Generous spacing: 155 m between columns, 175 m between rows, 760 m between blocks
+        x0 = OX + 1250.0 + b_idx * 760.0 + col * 155.0
+        y0 = OY + 1250.0 - row * 175.0
+        w = 88.0 * sx
+        h = 92.0 * sy
         ring = [(x0, y0), (x0 + w, y0), (x0 + w, y0 + h), (x0, y0 + h), (x0, y0)]
         wkt = "Polygon ((%s))" % ", ".join("%.3f %.3f" % p for p in ring)
         items.append((wkt, [blk, name, score]))
@@ -163,12 +128,12 @@ def build_parcels():
 
 
 def build_road_and_survey():
-    # Curved 1.8 km road corridor with Z elevation
+    """Zone 3 (Middle-Left): 1.8 km curved road corridor + 36 well-spaced 3D stations."""
     road_pts = []
     for i in range(19):
         t = i / 18.0
-        x = OX - 500.0 + t * 1800.0
-        y = OY - 500.0 + 180.0 * math.sin(t * math.pi * 1.4) + 120.0 * t
+        x = OX - 650.0 + t * 1800.0
+        y = OY - 200.0 + 180.0 * math.sin(t * math.pi * 1.4) + 120.0 * t
         z = _elev(x, y)
         road_pts.append((x, y, z))
     road_wkt = "LineStringZ (%s)" % ", ".join("%.3f %.3f %.2f" % p for p in road_pts)
@@ -180,31 +145,30 @@ def build_road_and_survey():
     survey_rows = []
     for i in range(36):
         t = (i + 0.3) / 36.0
-        cx = OX - 500.0 + t * 1800.0
-        cy = OY - 500.0 + 180.0 * math.sin(t * math.pi * 1.4) + 120.0 * t
-        # tangent approx
+        cx = OX - 650.0 + t * 1800.0
+        cy = OY - 200.0 + 180.0 * math.sin(t * math.pi * 1.4) + 120.0 * t
         dx = 1800.0
         dy = 180.0 * math.pi * 1.4 * math.cos(t * math.pi * 1.4) + 120.0
         norm = math.hypot(dx, dy)
-        nx, ny = -dy / norm, dx / norm  # left normal
+        nx, ny = -dy / norm, dx / norm
         side = -1.0 if (i % 2 == 0) else 1.0
-        off = side * (12.0 + (i % 5) * 9.0)
+        off = side * (16.0 + (i % 5) * 11.0)
         px = cx + nx * off
         py = cy + ny * off
         pz = _elev(px, py)
-        pm = round(t * 1850.0, 1)
         prio = priorities[i % len(priorities)]
-        wkt = "PointZM (%.3f %.3f %.2f %.1f)" % (px, py, pz, pm)
+        wkt = "PointZ (%.3f %.3f %.2f)" % (px, py, pz)
         survey_rows.append((wkt, ["STN-%02d" % (i + 1), prio, round(off, 2)]))
     rng.shuffle(survey_rows)
-    survey_layer = ("PointZM", [("station_tag", "str"), ("priority", "str"), ("design_off", "double")], survey_rows)
+    survey_layer = ("PointZ", [("station_tag", "str"), ("priority", "str"), ("design_off", "double")], survey_rows)
     return road_layer, survey_layer
 
 
 def build_flight_strips():
+    """Zone 4 (Bottom-Left): 30 UAV frames (18 deg tilt), cleanly separated below road."""
     strips, frames, fw, fh, rot = 5, 6, 130.0, 95.0, 18.0
     a = math.radians(rot)
-    ox, oy = OX - 450.0, OY - 1050.0
+    ox, oy = OX - 550.0, OY - 1550.0
 
     def rpt(x, y):
         return (ox + x * math.cos(a) - y * math.sin(a), oy + x * math.sin(a) + y * math.cos(a))
@@ -212,7 +176,7 @@ def build_flight_strips():
     items = []
     for s in range(strips):
         for f in range(frames):
-            x0, y0 = s * (fw * 1.12), f * (fh * 0.82)
+            x0, y0 = s * (fw * 1.18), f * (fh * 0.90)
             ring = [rpt(x0, y0), rpt(x0 + fw, y0), rpt(x0 + fw, y0 + fh),
                     rpt(x0, y0 + fh), rpt(x0, y0)]
             wkt = "Polygon ((%s))" % ", ".join("%.3f %.3f" % p for p in ring)
@@ -223,7 +187,8 @@ def build_flight_strips():
 
 
 def build_landmarks_radial():
-    cx, cy = OX + 150.0, OY - 150.0
+    """Zone 5 (Middle-Right): 16 radial landmarks in an open circular plaza."""
+    cx, cy = OX + 2250.0, OY - 350.0
     names = [
         "North Gate", "Al Mina", "East Tower", "Harbor Point", "Corniche", "South Park",
         "Clock Roundabout", "Old Souq", "West Ridge", "Fort Hill", "Oasis Well",
@@ -232,7 +197,7 @@ def build_landmarks_radial():
     rows = []
     for i, en in enumerate(names):
         az = math.radians(i * (360.0 / len(names)) + 7.5)
-        rad = 180.0 + (i % 3) * 85.0
+        rad = 220.0 + (i % 3) * 110.0
         px = cx + rad * math.sin(az)
         py = cy + rad * math.cos(az)
         wkt = "Point (%.3f %.3f)" % (px, py)
@@ -242,56 +207,104 @@ def build_landmarks_radial():
     return ("Point", [("name_en", "str"), ("radius_m", "double")], rows)
 
 
-def build_dem():
-    # Cover [OX - 900, OX + 2200] x [OY - 1400, OY + 1300] at 20 m pixel size
-    xmin, ymax = OX - 900.0, OY + 1300.0
-    px_size = 20.0
-    cols, rows = 160, 140
-    drv = gdal.GetDriverByName("GTiff")
-    ds = drv.Create(DEM_PATH, cols, rows, 1, gdal.GDT_Float32, ["COMPRESS=DEFLATE"])
-    ds.SetGeoTransform([xmin, px_size, 0.0, ymax, 0.0, -px_size])
-    srs_wkt = QgsCoordinateReferenceSystem(CRS_AUTH).toWkt()
-    ds.SetProjection(srs_wkt)
-    band = ds.GetRasterBand(1)
-    band.SetNoDataValue(-9999.0)
+def write_recipes():
+    os.makedirs(RECIPES_DIR, exist_ok=True)
+    # Remove any old recipe files so the folder stays clean
+    for f in os.listdir(RECIPES_DIR):
+        if f.endswith(".json"):
+            os.remove(os.path.join(RECIPES_DIR, f))
+    recipes = {
+        "01_simple_points_east_north.json": {
+            "name": "Simple points: Easting (West → East), then Northing",
+            "levels": [
+                {"criterion": "coordinate", "descending": False, "params": {"axis": "x", "point_mode": "centroid", "crs": ""}},
+                {"criterion": "coordinate", "descending": True, "params": {"axis": "y", "point_mode": "centroid", "crs": ""}},
+            ],
+            "numbering": {"field": "sort_order", "template": "P{n:02d}"},
+        },
+        "02_map_sheets_grid_zigzag.json": {
+            "name": "Map sheets: 25° tilted grid (zig-zag)",
+            "levels": [
+                {"criterion": "reading_order", "params": {"start_corner": "TL", "axis": "rows", "serpentine": True, "rotation": 25.0}}
+            ],
+            "numbering": {"field": "sheet_no", "template": "S{n:02d}"},
+        },
+        "03_parcels_by_block.json": {
+            "name": "Parcels: grid order inside each block",
+            "levels": [
+                {"criterion": "reading_order", "params": {"start_corner": "TL", "serpentine": True, "point_mode": "point_on_surface"}}
+            ],
+            "partition": {"fields": ["block"]},
+            "numbering": {"field": "parcel_id", "template": "{@block}-P{n:02d}", "restart_per_group": True},
+        },
+        "04_survey_points_visit_tour.json": {
+            "name": "Survey stations: shortest visit tour",
+            "levels": [
+                {"criterion": "nn_chain", "params": {"start": "TL", "two_opt": True, "time_budget": 3.0}}
+            ],
+            "numbering": {"field": "visit_no", "template": "V{n:02d}"},
+        },
+    }
+    for fname, data in recipes.items():
+        with open(os.path.join(RECIPES_DIR, fname), "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
+    print("Wrote %d sample recipes" % len(recipes))
 
-    import struct
-    buf = bytearray()
-    for r in range(rows):
+
+def _write_gpkg(path, layers):
+    import geopandas as gpd
+    import pandas as pd
+    import shapely
+
+    if os.path.exists(path):
+        os.remove(path)
+    for idx, (name, (_geom, fields, rows)) in enumerate(layers):
+        geoms = [shapely.from_wkt(wkt) if wkt else None for wkt, _ in rows]
+        cols = {fn: [r[1][i] for r in rows] for i, (fn, _) in enumerate(fields)}
+        gdf = gpd.GeoDataFrame(pd.DataFrame(cols), geometry=geoms, crs=CRS_AUTH)
+        gdf.to_file(path, layer=name, driver="GPKG", mode="w" if idx == 0 else "a")
+        print("Wrote %-20s -> %-22s (%d features)" % (os.path.basename(path), name, len(gdf)))
+
+
+def _write_dem():
+    import numpy as np
+    import rasterio
+    from rasterio.transform import from_origin
+
+    xmin, ymax = OX - 900.0, OY + 1900.0
+    px_size = 25.0
+    cols, rows_n = 188, 152
+    arr = np.empty((rows_n, cols), dtype=np.float32)
+    for r in range(rows_n):
         y = ymax - (r + 0.5) * px_size
         for c in range(cols):
             x = xmin + (c + 0.5) * px_size
-            # Tiny intentional NoData corner patch to test NoData handling
-            val = -9999.0 if (r < 6 and c < 6) else _elev(x, y)
-            buf.extend(struct.pack("<f", val))
-    band.WriteRaster(0, 0, cols, rows, bytes(buf), buf_type=gdal.GDT_Float32)
-    band.FlushCache()
-    ds = None
-    print("Wrote raster %-22s (%dx%d, %.1f KB)" % ("sort_demo_dem.tif", cols, rows, os.path.getsize(DEM_PATH) / 1024.0))
+            arr[r, c] = -9999.0 if (r < 6 and c < 6) else _elev(x, y)
+    transform = from_origin(xmin, ymax, px_size, px_size)
+    with rasterio.open(
+        DEM_PATH, "w", driver="GTiff", height=rows_n, width=cols, count=1,
+        dtype="float32", crs=CRS_AUTH, transform=transform, nodata=-9999.0, compress="deflate"
+    ) as dst:
+        dst.write(arr, 1)
+    print("Wrote raster %-22s (%dx%d, %.1f KB)" % ("sort_demo_dem.tif", cols, rows_n, os.path.getsize(DEM_PATH) / 1024.0))
 
 
 def main():
-    qgs = QgsApplication([], False)
-    qgs.initQgis()
-    try:
-        os.makedirs(OUT_DIR, exist_ok=True)
-        if os.path.exists(GPKG_PATH):
-            os.remove(GPKG_PATH)
+    os.makedirs(OUT_DIR, exist_ok=True)
+    _write_gpkg(SIMPLE_PATH, [("points_simple", build_points_simple())])
 
-        road_layer, survey_layer = build_road_and_survey()
-        layers = [
-            ("rotated_map_sheets", build_rotated_map_sheets()),
-            ("parcels", build_parcels()),
-            ("road_corridor", road_layer),
-            ("survey_points_3d", survey_layer),
-            ("flight_strips", build_flight_strips()),
-            ("landmarks_radial", build_landmarks_radial()),
-        ]
-        for idx, (name, (geom, fields, rows)) in enumerate(layers):
-            _write_gpkg_layer(GPKG_PATH, name, geom, fields, rows, append=(idx > 0))
-        build_dem()
-    finally:
-        qgs.exitQgis()
+    road_layer, survey_layer = build_road_and_survey()
+    pack_layers = [
+        ("rotated_map_sheets", build_rotated_map_sheets()),
+        ("parcels", build_parcels()),
+        ("road_corridor", road_layer),
+        ("survey_points_3d", survey_layer),
+        ("flight_strips", build_flight_strips()),
+        ("landmarks_radial", build_landmarks_radial()),
+    ]
+    _write_gpkg(GPKG_PATH, pack_layers)
+    _write_dem()
+    write_recipes()
 
 
 if __name__ == "__main__":

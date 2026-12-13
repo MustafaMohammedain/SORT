@@ -145,14 +145,38 @@ class SortDock(QgsDockWidget):
         form.addRow("", self.layer_info)
         lay.addWidget(box)
 
-        # --- levels
-        box = _group(tr("Sort levels"))
+        # --- quick sort + levels
+        box = _group(tr("Sort by"))
         vl = QVBoxLayout(box)
+
+        # Everyday Quick Sort pill row (matches SORT Desktop)
+        qrow = QHBoxLayout()
+        qrow.setSpacing(4)
+        self._quick_btns = {}
+        for key, label, tip in (
+            ("en", tr("East / North"), tr("Sort West→East, South→North, or by height (Z)")),
+            ("field", tr("Field"), tr("Sort by any column in the attribute table")),
+            ("reading", tr("Grid"), tr("Number in rows or columns (reading / zig-zag order)")),
+            ("size", tr("Size"), tr("Biggest or smallest features first (area, length)")),
+            ("more", tr("Advanced"), tr("Show all 21 sort methods, multi-level stack & NULL/text rules")),
+        ):
+            qb = QToolButton()
+            qb.setText(label)
+            qb.setToolTip(tip)
+            qb.setCheckable(True)
+            qb.clicked.connect(lambda _chk=False, k=key: self._quick_sort(k))
+            self._quick_btns[key] = qb
+            qrow.addWidget(qb, 1)
+        vl.addLayout(qrow)
+
+        # Collapsible multi-level stack (hidden in Simple mode unless > 1 level)
+        self.levels_stack_box = _group(tr("Sort levels (1 level)"), collapsed=True)
+        sl = QVBoxLayout(self.levels_stack_box)
         self.level_list = QListWidget()
         self.level_list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.level_list.setMaximumHeight(110)
+        self.level_list.setMaximumHeight(96)
         self.level_list.currentRowChanged.connect(self._select_level)
-        vl.addWidget(self.level_list)
+        sl.addWidget(self.level_list)
         row = QHBoxLayout()
         for text, tip, slot in (("+", tr("Add level"), self._add_level),
                                 ("−", tr("Remove level"), self._remove_level),
@@ -165,19 +189,22 @@ class SortDock(QgsDockWidget):
             b.clicked.connect(slot)
             row.addWidget(b)
         row.addStretch(1)
-        vl.addLayout(row)
+        sl.addLayout(row)
+        vl.addWidget(self.levels_stack_box)
 
         editor = QWidget()
         ed = QFormLayout(editor)
         ed.setContentsMargins(0, 4, 0, 0)
+        self.family_label = QLabel(tr("Category"))
         self.family_combo = QComboBox()
         for key, label in C.FAMILIES:
             self.family_combo.addItem(tr(label), key)
         self.family_combo.currentIndexChanged.connect(self._family_changed)
-        ed.addRow(tr("Family"), self.family_combo)
+        ed.addRow(self.family_label, self.family_combo)
+        self.criterion_label = QLabel(tr("Method"))
         self.criterion_combo = QComboBox()
         self.criterion_combo.currentIndexChanged.connect(self._criterion_changed)
-        ed.addRow(tr("Criterion"), self.criterion_combo)
+        ed.addRow(self.criterion_label, self.criterion_combo)
         self.help_label = QLabel()
         self.help_label.setWordWrap(True)
         self.help_label.setStyleSheet("color: palette(mid);")
@@ -187,21 +214,26 @@ class SortDock(QgsDockWidget):
         self.param_host_lay.setContentsMargins(0, 0, 0, 0)
         ed.addRow(self.param_host)
         self.direction_combo = QComboBox()
-        self.direction_combo.addItem(tr("Ascending (A→Z, 1→9)"), False)
-        self.direction_combo.addItem(tr("Descending (Z→A, 9→1)"), True)
+        self.direction_combo.addItem(tr("Ascending (A→Z, 1→9, W→E)"), False)
+        self.direction_combo.addItem(tr("Descending (Z→A, 9→1, E→W)"), True)
         self.direction_combo.currentIndexChanged.connect(self._editor_changed)
-        ed.addRow(tr("Direction"), self.direction_combo)
+        ed.addRow(tr("Order"), self.direction_combo)
+        vl.addWidget(editor)
+
+        # Collapsible NULL & Text order options (shown in Advanced mode)
+        self.null_text_box = _group(tr("NULL & Text order"), collapsed=True)
+        ntf = QFormLayout(self.null_text_box)
         self.nulls_combo = QComboBox()
         self.nulls_combo.addItem(tr("NULLs last"), False)
         self.nulls_combo.addItem(tr("NULLs first"), True)
         self.nulls_combo.currentIndexChanged.connect(self._editor_changed)
-        ed.addRow(tr("Empty values"), self.nulls_combo)
+        ntf.addRow(tr("Empty values"), self.nulls_combo)
         self.text_mode_combo = QComboBox()
         for key, label in C.TEXT_MODE_OPTIONS:
             self.text_mode_combo.addItem(tr(label), key)
         self.text_mode_combo.currentIndexChanged.connect(self._editor_changed)
         self.text_mode_label = QLabel(tr("Text order"))
-        ed.addRow(self.text_mode_label, self.text_mode_combo)
+        ntf.addRow(self.text_mode_label, self.text_mode_combo)
         self.locale_combo = QComboBox()
         self.locale_combo.setEditable(True)
         for code in LOCALES:
@@ -209,13 +241,16 @@ class SortDock(QgsDockWidget):
         self.locale_combo.currentIndexChanged.connect(self._editor_changed)
         self.locale_combo.editTextChanged.connect(self._editor_changed)
         self.locale_label = QLabel(tr("Language"))
-        ed.addRow(self.locale_label, self.locale_combo)
-        vl.addWidget(editor)
+        ntf.addRow(self.locale_label, self.locale_combo)
+        vl.addWidget(self.null_text_box)
         lay.addWidget(box)
 
+        # Start in calm Simple mode (Advanced widgets shown when clicking Advanced or multi-level)
+        self._set_advanced_visible(False)
+
         # --- partition
-        box = _group(tr("Group by (sort and number within groups)"), collapsed=True)
-        form = QFormLayout(box)
+        self.group_box = _group(tr("Group by — Off"), collapsed=True)
+        form = QFormLayout(self.group_box)
         self.partition_fields = QgsCheckableComboBox()
         self.partition_fields.checkedItemsChanged.connect(self._numbering_changed)
         form.addRow(tr("Fields"), self.partition_fields)
@@ -226,20 +261,25 @@ class SortDock(QgsDockWidget):
         for key, label in C.PARTITION_ORDERS:
             self.partition_order.addItem(tr(label), key)
         form.addRow(tr("Group order"), self.partition_order)
-        lay.addWidget(box)
+        lay.addWidget(self.group_box)
 
-        # --- numbering
-        box = _group(tr("Numbering"))
-        grid = QGridLayout(box)
+        # --- numbering (compact order field + collapsible advanced options)
+        num_outer = _group(tr("Numbering"))
+        num_vl = QVBoxLayout(num_outer)
+        nf = QFormLayout()
         self.field_name = QLineEdit("sort_order")
-        grid.addWidget(QLabel(tr("Order field")), 0, 0)
-        grid.addWidget(self.field_name, 0, 1, 1, 3)
+        self.field_name.textChanged.connect(self._numbering_changed)
+        nf.addRow(tr("Order field"), self.field_name)
+        num_vl.addLayout(nf)
+
+        self.num_adv_box = _group(tr("Advanced numbering & ID template — 1, 2, 3…"), collapsed=True)
+        grid = QGridLayout(self.num_adv_box)
         self.mode_combo = QComboBox()
         for key, label in C.RANK_MODES:
             self.mode_combo.addItem(tr(label), key)
         self.mode_combo.currentIndexChanged.connect(self._numbering_changed)
-        grid.addWidget(QLabel(tr("Mode")), 1, 0)
-        grid.addWidget(self.mode_combo, 1, 1, 1, 3)
+        grid.addWidget(QLabel(tr("Mode")), 0, 0)
+        grid.addWidget(self.mode_combo, 0, 1, 1, 3)
         self.start_spin = QSpinBox()
         self.start_spin.setRange(-1000000000, 1000000000)
         self.start_spin.setValue(1)
@@ -248,35 +288,36 @@ class SortDock(QgsDockWidget):
         self.step_spin.setValue(1)
         for w in (self.start_spin, self.step_spin):
             w.valueChanged.connect(self._numbering_changed)
-        grid.addWidget(QLabel(tr("Start")), 2, 0)
-        grid.addWidget(self.start_spin, 2, 1)
-        grid.addWidget(QLabel(tr("Step")), 2, 2)
-        grid.addWidget(self.step_spin, 2, 3)
+        grid.addWidget(QLabel(tr("Start")), 1, 0)
+        grid.addWidget(self.start_spin, 1, 1)
+        grid.addWidget(QLabel(tr("Step")), 1, 2)
+        grid.addWidget(self.step_spin, 1, 3)
         self.restart_check = QCheckBox(tr("Restart numbering in each group"))
         self.restart_check.setChecked(True)
-        grid.addWidget(self.restart_check, 3, 0, 1, 4)
+        grid.addWidget(self.restart_check, 2, 0, 1, 4)
         self.template_edit = QLineEdit()
         self.template_edit.setPlaceholderText(tr("optional, e.g. {group}-P{n:03d}"))
         self.template_edit.setToolTip(tr("{n} number · {seq} running number · {group} group · "
                                          "{@FIELD} attribute · {n:04d} zero padding"))
         self.template_edit.textChanged.connect(self._numbering_changed)
-        grid.addWidget(QLabel(tr("ID template")), 4, 0)
-        grid.addWidget(self.template_edit, 4, 1, 1, 3)
+        grid.addWidget(QLabel(tr("ID template")), 3, 0)
+        grid.addWidget(self.template_edit, 3, 1, 1, 3)
         self.template_sample = QLabel()
-        grid.addWidget(self.template_sample, 5, 1, 1, 3)
+        grid.addWidget(self.template_sample, 4, 1, 1, 3)
         self.group_field_check = QCheckBox(tr("Also write group to"))
         self.group_field_name = QLineEdit("sort_group")
-        grid.addWidget(self.group_field_check, 6, 0, 1, 2)
-        grid.addWidget(self.group_field_name, 6, 2, 1, 2)
+        grid.addWidget(self.group_field_check, 5, 0, 1, 2)
+        grid.addWidget(self.group_field_name, 5, 2, 1, 2)
         self.value_field_check = QCheckBox(tr("Also write level-1 value to"))
         self.value_field_name = QLineEdit("sort_value")
-        grid.addWidget(self.value_field_check, 7, 0, 1, 2)
-        grid.addWidget(self.value_field_name, 7, 2, 1, 2)
-        lay.addWidget(box)
+        grid.addWidget(self.value_field_check, 6, 0, 1, 2)
+        grid.addWidget(self.value_field_name, 6, 2, 1, 2)
+        num_vl.addWidget(self.num_adv_box)
+        lay.addWidget(num_outer)
 
-        # --- output
-        box = _group(tr("Output"))
-        grid = QGridLayout(box)
+        # --- output (collapsed by default; defaults to safe in-place write)
+        self.output_box = _group(tr("Output — Write to layer"), collapsed=True)
+        grid = QGridLayout(self.output_box)
         self.out_inplace = QCheckBox(tr("Write the order to this layer"))
         self.out_inplace.setChecked(True)
         self.out_commit = QCheckBox(tr("Save edits immediately"))
@@ -315,7 +356,8 @@ class SortDock(QgsDockWidget):
         self.out_inplace.toggled.connect(self._outputs_changed)
         self.out_newlayer.toggled.connect(self._outputs_changed)
         self.out_direct.toggled.connect(self._outputs_changed)
-        lay.addWidget(box)
+        self.out_path.toggled.connect(self._outputs_changed)
+        lay.addWidget(self.output_box)
 
         # --- presets
         box = _group(tr("Presets and sharing"), collapsed=True)
@@ -347,6 +389,12 @@ class SortDock(QgsDockWidget):
         self.preview_btn.setCheckable(True)
         self.preview_btn.toggled.connect(self._toggle_preview)
         self.run_btn = QPushButton(icons.plugin_icon(), tr("Run"))
+        self.run_btn.setStyleSheet(
+            "QPushButton { background-color: #d42029; color: #ffffff; font-weight: 700; "
+            "border: 1px solid #d42029; border-radius: 6px; padding: 5px 14px; }"
+            "QPushButton:hover { background-color: #bb1c24; border-color: #bb1c24; }"
+            "QPushButton:disabled { background-color: #888888; border-color: #888888; }"
+        )
         self.run_btn.clicked.connect(self.run)
         self.cancel_btn = QPushButton(tr("Cancel"))
         self.cancel_btn.setEnabled(False)
@@ -388,7 +436,43 @@ class SortDock(QgsDockWidget):
         self._clear_preview()
         self._numbering_changed()
 
-    # ================================================================== levels
+    # ================================================================== quick sort & levels
+    def _set_advanced_visible(self, visible):
+        for w in (self.family_label, self.family_combo, self.criterion_label,
+                  self.criterion_combo, self.levels_stack_box, self.null_text_box):
+            w.setVisible(visible)
+
+    def _mark_quick_btn(self, active_key):
+        for k, btn in self._quick_btns.items():
+            btn.blockSignals(True)
+            btn.setChecked(k == active_key)
+            btn.blockSignals(False)
+
+    def _quick_sort(self, key):
+        self._mark_quick_btn(key)
+        if key == "more":
+            self._set_advanced_visible(True)
+            self.levels_stack_box.setCollapsed(False)
+            return
+        self._set_advanced_visible(False)
+        if key == "en":
+            lv = S.new_level("coordinate", axis="x")
+        elif key == "field":
+            layer = self.current_layer()
+            fld = layer.fields()[0].name() if (layer is not None and len(layer.fields())) else ""
+            lv = S.new_level("attribute", field=fld)
+        elif key == "reading":
+            lv = S.new_level("reading_order", start_corner="TL", serpentine=True)
+        elif key == "size":
+            lv = S.new_level("measure", descending=True, measure="area")
+        else:
+            return
+        self.levels = [lv]
+        self._refresh_level_list()
+        self.level_list.setCurrentRow(0)
+        self._select_level(0)
+        self._clear_preview()
+
     def _add_level(self, level=None):
         if level is None or isinstance(level, bool):
             level = S.new_level("attribute")
@@ -431,6 +515,13 @@ class SortDock(QgsDockWidget):
         for i, lv in enumerate(self.levels, 1):
             self.level_list.addItem(QListWidgetItem("%d. %s" % (i, S.describe_level(lv, tr))))
         self.level_list.blockSignals(False)
+        n = len(self.levels)
+        self.levels_stack_box.setTitle(
+            tr("Multi-level stack (%1 level)").replace("%1", str(n)) if n == 1
+            else tr("Multi-level stack (%1 levels)").replace("%1", str(n))
+        )
+        if n > 1:
+            self.levels_stack_box.setCollapsed(False)
 
     def _select_level(self, row):
         self._editing_level = row
@@ -541,12 +632,38 @@ class SortDock(QgsDockWidget):
             sample = numbering.format_template(tpl, self.start_spin.value(),
                                                self.start_spin.value(), "A", attrs)
             self.template_sample.setText(tr("Example: %1").replace("%1", sample))
+        # Update live summary titles on collapsed sections
+        gfields = list(self.partition_fields.checkedItems())
+        gexpr = self.partition_expr.expression().strip()
+        if gfields:
+            self.group_box.setTitle(tr("Group by — %1").replace("%1", ", ".join(gfields)))
+        elif gexpr:
+            self.group_box.setTitle(tr("Group by — Expression"))
+        else:
+            self.group_box.setTitle(tr("Group by — Off"))
+        if tpl.strip():
+            self.num_adv_box.setTitle(tr("Advanced numbering & ID template — %1").replace("%1", tpl.strip()))
+        else:
+            s = self.start_spin.value()
+            st = self.step_spin.value()
+            self.num_adv_box.setTitle(
+                tr("Advanced numbering & ID template — %1, %2, %3…")
+                .replace("%1", str(s)).replace("%2", str(s + st)).replace("%3", str(s + 2 * st))
+            )
 
     def _outputs_changed(self, *args):
         inplace = self.out_inplace.isChecked()
         self.out_commit.setEnabled(inplace and not self.out_direct.isChecked())
         self.out_direct.setEnabled(inplace)
         self.out_file.setEnabled(self.out_newlayer.isChecked())
+        parts = []
+        if inplace:
+            parts.append(tr("Write to layer"))
+        if self.out_newlayer.isChecked():
+            parts.append(tr("New layer"))
+        if self.out_path.isChecked():
+            parts.append(tr("Sequence path"))
+        self.output_box.setTitle(tr("Output — %1").replace("%1", " + ".join(parts) or tr("None")))
 
     # ================================================================== spec <-> UI
     def current_spec(self):
@@ -592,6 +709,14 @@ class SortDock(QgsDockWidget):
         if self.levels:
             self.level_list.setCurrentRow(0)
             self._select_level(0)
+            crit = self.levels[0]["criterion"]
+            if len(self.levels) > 1 or crit not in ("coordinate", "attribute", "reading_order", "measure"):
+                self._set_advanced_visible(True)
+                self._mark_quick_btn("more")
+            else:
+                kmap = {"coordinate": "en", "attribute": "field",
+                        "reading_order": "reading", "measure": "size"}
+                self._mark_quick_btn(kmap.get(crit, "more"))
 
     def _restore(self):
         text = QgsSettings().value(SETTINGS_KEY, "")

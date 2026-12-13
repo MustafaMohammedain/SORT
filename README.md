@@ -31,8 +31,25 @@
 ---
 
 <p align="center">
-  <img src="docs/assets/img/desktop-preview.png" alt="SORT Desktop numbering parcels block by block in serpentine reading order, with the order path and IDs on the map" width="100%" />
+  <img src="docs/assets/img/desktop-preview.png" alt="SORT Desktop (Light theme) numbering parcels block by block in serpentine reading order, with the Quick Sort rail and collapsible advanced cards" width="100%" />
 </p>
+<p align="center">
+  <img src="docs/assets/img/desktop-preview-dark.png" alt="SORT Desktop (Dark theme) running a one-click East / North sort on points_simple" width="100%" />
+</p>
+
+## Simple First, Power When You Need It
+
+SORT opens in **Simple mode** with a one-click **Quick Sort** rail for the tasks GIS users need most—while keeping all **21 criteria**, unlimited multi-level tie-breakers, grouping, ID templates, text collation, and output extras tucked neatly behind collapsible cards and the **Advanced** toggle:
+
+| Everyday GIS Task | Quick Sort / Preset | Try It On (`sample_data/`) |
+|---|---|---|
+| Number boreholes / poles **West → East** or **North → South** | **East / North** | `points_simple.gpkg` |
+| Sort alphabetically or numerically (`A2` before `A10`) | **Field** (`Natural` text order by default) | `parcels` |
+| Number map sheets or parcels in **reading / serpentine order** | **Reading** (`Top-L` / `Serpentine` / `Grid rotation`) | `rotated_map_sheets`, `parcels` |
+| Rank polygons or lines **largest / longest first** | **Size** (`Area` / `Length` / `Perimeter`) | `ne_110m_admin_0_countries.geojson` |
+| Station points along a road (**chainage & left/right offset**) | **Advanced** → *Relative to a reference* / Preset 03 | `survey_points_3d` + `road_corridor` |
+| Shortest field-visit sequence or **Hilbert / Z-order** curve | **Advanced** → *Spatial orders* / Preset 07 | `survey_points_3d`, `landmarks_radial` |
+| Sample **DEM elevation** at each feature | **Advanced** → *Raster value at point* | `survey_points_3d` + `sort_demo_dem.tif` |
 
 ## What is in SORT v0.1.0
 
@@ -51,7 +68,15 @@
 
 ---
 
-## Visual Overview
+## Visual Overview & Sample Data Showcase
+
+<p align="center">
+  <img src="docs/assets/img/sample-atlas.png" alt="SORT Sample Data Atlas showing all 8 vector layers and Float32 DEM" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/compare-orders.png" alt="Real-data order comparisons computed directly by SORT Core" width="100%" />
+</p>
 
 <p align="center">
   <img src="docs/assets/img/diag-reading-serpentine.svg" alt="Reading order vs 25 degree rotated serpentine grid" width="100%" />
@@ -104,7 +129,9 @@
 
 The repository includes a tailored **SORT Showcase Pack** (`EPSG:32640`) and **open datasets** so every feature can be tried immediately — see [`sample_data/README.md`](sample_data/README.md) for the full cookbook:
 
-- `sample_data/sort_demo_pack.gpkg` — 6 pre-shuffled layers: `rotated_map_sheets` (48 sheets rotated 25°), `parcels` (24 parcels across `BLK1`–`BLK3` with `A1`, `A2`, `A10`, ties &amp; `NULL`s), `road_corridor` (1.8 km curved `LineStringZ`), `survey_points_3d` (`PointZM` stations left &amp; right with `priority`), `flight_strips` (30 rotated UAV footprints), `landmarks_radial` (16 radial landmarks).
+- `sample_data/points_simple.gpkg` — 20 well-spaced points: the easiest file to try **East / North** and **Grid** sorting.
+- `sample_data/sort_demo_pack.gpkg` — 6 pre-shuffled layers, each in its own non-overlapping zone: `rotated_map_sheets` (48 sheets rotated 25°), `parcels` (24 parcels across `BLK1`–`BLK3` with `A1`, `A2`, `A10`, ties &amp; `NULL`s), `road_corridor` (1.8 km curved `LineStringZ`), `survey_points_3d` (`PointZ` stations left &amp; right with `priority`), `flight_strips` (30 rotated UAV footprints), and `landmarks_radial` (16 radial landmarks).
+- `sample_data/recipes/` — 4 ready-to-load JSON specs paired with the sample layers.
 - `sample_data/sort_demo_dem.tif` — Aligned Float32 DEM (`160×140`, 20 m, with corner NoData patch).
 - `sample_data/natural_earth/` — Public Domain Natural Earth GeoJSONs: `ne_110m_populated_places.geojson` (243 cities), `ne_110m_admin_0_countries.geojson` (177 countries for ellipsoidal area/compactness), `ne_110m_rivers_lake_centerlines.geojson` (13 rivers).
 - `sample_data/qgis_training/srtm_41_19.tif` — QGIS Training Manual SRTM GeoTIFF DEM (`CC-BY-SA`).

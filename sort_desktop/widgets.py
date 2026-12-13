@@ -134,27 +134,84 @@ class CheckList(QListWidget):
         self.blockSignals(False)
 
 
+ADVANCED_PARAM_NAMES = {
+    "point_mode",
+    "crs",
+    "point_crs",
+    "geodesic",
+    "tolerance",
+    "time_budget",
+    "unlisted",
+    "order",
+}
+
+
 class ParamForm(QWidget):
-    """Editors for one criterion's parameters (see core/criteria.py)."""
+    """Editors for one criterion's parameters (see core/criteria.py).
+
+    Splits rarely-changed parameters (representative point, CRS override,
+    geodesic mode, band tolerance, etc.) into a collapsible 'More options'
+    section so the primary form stays calm and scannable.
+    """
     changed = Signal()
 
-    def __init__(self, params, context, parent=None):
+    def __init__(self, params, context, parent=None, split_advanced=True):
         """context: object with fields(), field_values(expr), layer_refs(kind),
         last_dir(), pick_point(callback)."""
         super().__init__(parent)
         self.params = params
         self.ctx = context
         self.widgets = {}
-        form = QFormLayout(self)
-        form.setContentsMargins(0, 0, 0, 0)
-        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-        for p in params:
-            w = self._make(p)
-            self.widgets[p["name"]] = w
-            if p["type"] == "bool":
-                form.addRow("", w)
-            else:
-                form.addRow(p["label"], w)
+
+        from PySide6.QtWidgets import QPushButton, QVBoxLayout
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(6)
+
+        primary = [p for p in params if not split_advanced or p["name"] not in ADVANCED_PARAM_NAMES]
+        advanced = [p for p in params if split_advanced and p["name"] in ADVANCED_PARAM_NAMES]
+
+        if primary:
+            form = QFormLayout()
+            form.setContentsMargins(0, 0, 0, 0)
+            form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            for p in primary:
+                w = self._make(p)
+                self.widgets[p["name"]] = w
+                if p["type"] == "bool":
+                    form.addRow("", w)
+                else:
+                    form.addRow(p["label"], w)
+            outer.addLayout(form)
+
+        self._adv_toggle = None
+        self._adv_box = None
+        if advanced:
+            self._adv_toggle = QPushButton("+  More criterion options (%d)" % len(advanced))
+            self._adv_toggle.setProperty("role", "link")
+            self._adv_toggle.setCursor(Qt.CursorShape.PointingHandCursor)
+            self._adv_toggle.setCheckable(True)
+            self._adv_toggle.setChecked(False)
+            outer.addWidget(self._adv_toggle, 0, Qt.AlignmentFlag.AlignLeft)
+
+            self._adv_box = QWidget()
+            aform = QFormLayout(self._adv_box)
+            aform.setContentsMargins(0, 4, 0, 0)
+            aform.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            for p in advanced:
+                w = self._make(p)
+                self.widgets[p["name"]] = w
+                if p["type"] == "bool":
+                    aform.addRow("", w)
+                else:
+                    aform.addRow(p["label"], w)
+            self._adv_box.setVisible(False)
+            outer.addWidget(self._adv_box)
+
+            def _toggle(on, count=len(advanced)):
+                self._adv_box.setVisible(on)
+                self._adv_toggle.setText(("%s  More criterion options (%d)" % ("−" if on else "+", count)))
+            self._adv_toggle.toggled.connect(_toggle)
 
     # -- widget factory ---------------------------------------------------------
     def _make(self, p):

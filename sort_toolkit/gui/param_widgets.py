@@ -75,8 +75,20 @@ class PointEdit(QWidget):
             return None
 
 
+ADVANCED_PARAM_NAMES = {
+    "point_mode",
+    "crs",
+    "point_crs",
+    "geodesic",
+    "tolerance",
+    "time_budget",
+    "unlisted",
+    "order",
+}
+
+
 class ParamForm(QWidget):
-    """Widgets for one criterion's parameters."""
+    """Widgets for one criterion's parameters (advanced params tucked under a toggle)."""
 
     changed = pyqtSignal()
 
@@ -84,15 +96,56 @@ class ParamForm(QWidget):
         super().__init__(parent)
         self.params = params
         self.widgets = {}
-        form = QFormLayout(self)
-        form.setContentsMargins(0, 0, 0, 0)
-        for p in params:
-            w = self._make(p, layer, pick_callback)
-            self.widgets[p["name"]] = w
-            if p["type"] == "bool":
-                form.addRow("", w)
-            else:
-                form.addRow(tr(p["label"]), w)
+
+        from qgis.PyQt.QtCore import Qt
+        from qgis.PyQt.QtWidgets import QPushButton, QVBoxLayout
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(4)
+
+        primary = [p for p in params if p["name"] not in ADVANCED_PARAM_NAMES]
+        advanced = [p for p in params if p["name"] in ADVANCED_PARAM_NAMES]
+
+        if primary:
+            form = QFormLayout()
+            form.setContentsMargins(0, 0, 0, 0)
+            for p in primary:
+                w = self._make(p, layer, pick_callback)
+                self.widgets[p["name"]] = w
+                if p["type"] == "bool":
+                    form.addRow("", w)
+                else:
+                    form.addRow(tr(p["label"]), w)
+            outer.addLayout(form)
+
+        if advanced:
+            toggle = QPushButton(tr("▸ More criterion options (%1)").replace("%1", str(len(advanced))))
+            toggle.setFlat(True)
+            toggle.setCheckable(True)
+            toggle.setChecked(False)
+            toggle.setCursor(Qt.CursorShape.PointingHandCursor)
+            toggle.setStyleSheet("QPushButton { text-align: left; font-weight: 600; padding: 2px 0; }")
+            outer.addWidget(toggle)
+
+            adv_box = QWidget()
+            aform = QFormLayout(adv_box)
+            aform.setContentsMargins(0, 2, 0, 0)
+            for p in advanced:
+                w = self._make(p, layer, pick_callback)
+                self.widgets[p["name"]] = w
+                if p["type"] == "bool":
+                    aform.addRow("", w)
+                else:
+                    aform.addRow(tr(p["label"]), w)
+            adv_box.setVisible(False)
+            outer.addWidget(adv_box)
+
+            def _on_toggle(on, count=len(advanced)):
+                adv_box.setVisible(on)
+                arrow = "▾" if on else "▸"
+                toggle.setText("%s %s" % (arrow, tr("More criterion options (%1)").replace("%1", str(count))))
+            toggle.toggled.connect(_on_toggle)
 
     # -- widget factory -----------------------------------------------------------
     def _make(self, p, layer, pick_callback):

@@ -1,0 +1,17 @@
+{
+  "name": "Survey stations: shortest visit tour",
+  "levels": [
+    {
+      "criterion": "nn_chain",
+      "params": {
+        "start": "TL",
+        "two_opt": true,
+        "time_budget": 3.0
+      }
+    }
+  ],
+  "numbering": {
+    "field": "visit_no",
+    "template": "V{n:02d}"
+  }
+}

@@ -109,6 +109,14 @@ def test_sample_pack_layers():
     layers = [n for n, _ in list_layers(PACK)]
     assert layers == ["rotated_map_sheets", "parcels", "road_corridor", "survey_points_3d",
                       "flight_strips", "landmarks_radial"]
+    simple = os.path.join(ROOT, "sample_data", "points_simple.gpkg")
+    assert [n for n, _ in list_layers(simple)] == ["points_simple"]
+
+
+def test_new_level_descending_is_a_level_option():
+    lv = S.new_level("measure", descending=True, measure="area")
+    assert lv["descending"] is True
+    assert "descending" not in lv["params"]
 
 
 def test_groups_natural_text_and_template():

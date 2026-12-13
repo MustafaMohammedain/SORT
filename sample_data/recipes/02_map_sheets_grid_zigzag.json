@@ -1,0 +1,18 @@
+{
+  "name": "Map sheets: 25° tilted grid (zig-zag)",
+  "levels": [
+    {
+      "criterion": "reading_order",
+      "params": {
+        "start_corner": "TL",
+        "axis": "rows",
+        "serpentine": true,
+        "rotation": 25.0
+      }
+    }
+  ],
+  "numbering": {
+    "field": "sheet_no",
+    "template": "S{n:02d}"
+  }
+}

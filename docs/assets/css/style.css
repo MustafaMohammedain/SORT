@@ -1,68 +1,83 @@
-/* SORT — GeoTools Documentation Theme (Auto / Light / Dark) */
+/* SORT — GeoTools / Raster Optimizer Documentation Theme (Auto / Light / Dark) */
+
+@font-face {
+  font-family: "Outfit";
+  src: url("../fonts/outfit.woff") format("woff");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geistmono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  --bg: #eef1f5;
-  --bg-alt: #f7f9fb;
-  --card-bg: #ffffff;
-  --code-bg: #e5e9ef;
-  --viewport-bg: #dbe1e8;
-  --border: #d4dbe4;
-  --border-strong: #b6c0cb;
-  --text: #0f1722;
-  --text-secondary: #384452;
-  --text-muted: #5d6b7a;
+  --bg: #e6ebee;
+  --bg-alt: #f3f5f7;
+  --card-bg: #fbfcfc;
+  --code-bg: #e9edf0;
+  --viewport-bg: #dde3e7;
+  --border: #dde3e7;
+  --border-strong: #7c8993;
+  --text: #0e1b24;
+  --text-secondary: #344550;
+  --text-muted: #56636c;
   --silver: #7d8a98;
-  --accent: #e01327;
-  --accent-bright: #c50f22;
-  --accent-light: rgba(224, 19, 39, 0.08);
-  --accent-border: rgba(224, 19, 39, 0.28);
-  --warn-bg: #fff8e1;
-  --warn-border: #d99a1f;
-  --shadow: 0 1px 3px rgba(15, 23, 34, 0.07);
+  --accent: #d42029;
+  --accent-bright: #bb1c24;
+  --accent-light: rgba(212, 32, 41, 0.08);
+  --accent-border: rgba(212, 32, 41, 0.28);
+  --warn-bg: #f8eedc;
+  --warn-border: #cf8b1d;
+  --shadow: 0 1px 2px rgba(14, 27, 36, 0.06), 0 10px 30px rgba(14, 27, 36, 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"] {
-    --bg: #0c0e11;
-    --bg-alt: #13161b;
-    --card-bg: #1b1f27;
-    --code-bg: #252a34;
-    --viewport-bg: #13161b;
-    --border: #2a303b;
-    --border-strong: #3b4352;
-    --text: #f1f4f8;
-    --text-secondary: #cbd3dd;
-    --text-muted: #8f9aa8;
+    --bg: #0a1318;
+    --bg-alt: #121c22;
+    --card-bg: #16212a;
+    --code-bg: #22313b;
+    --viewport-bg: #0e181e;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: #6a808c;
+    --text: #edf2f5;
+    --text-secondary: #c6d0d6;
+    --text-muted: #9aaab3;
     --silver: #b6c0cb;
-    --accent: #fa1228;
-    --accent-bright: #ff5c6c;
-    --accent-light: rgba(250, 18, 40, 0.14);
-    --accent-border: rgba(250, 18, 40, 0.38);
-    --warn-bg: #2a2210;
-    --warn-border: #d99a1f;
-    --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    --accent: #e0242d;
+    --accent-bright: #ff6b74;
+    --accent-light: rgba(224, 36, 45, 0.16);
+    --accent-border: rgba(255, 107, 116, 0.36);
+    --warn-bg: #302a1c;
+    --warn-border: #d99a2b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.40);
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0c0e11;
-  --bg-alt: #13161b;
-  --card-bg: #1b1f27;
-  --code-bg: #252a34;
-  --viewport-bg: #13161b;
-  --border: #2a303b;
-  --border-strong: #3b4352;
-  --text: #f1f4f8;
-  --text-secondary: #cbd3dd;
-  --text-muted: #8f9aa8;
+  --bg: #0a1318;
+  --bg-alt: #121c22;
+  --card-bg: #16212a;
+  --code-bg: #22313b;
+  --viewport-bg: #0e181e;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: #6a808c;
+  --text: #edf2f5;
+  --text-secondary: #c6d0d6;
+  --text-muted: #9aaab3;
   --silver: #b6c0cb;
-  --accent: #fa1228;
-  --accent-bright: #ff5c6c;
-  --accent-light: rgba(250, 18, 40, 0.14);
-  --accent-border: rgba(250, 18, 40, 0.38);
-  --warn-bg: #2a2210;
-  --warn-border: #d99a1f;
-  --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  --accent: #e0242d;
+  --accent-bright: #ff6b74;
+  --accent-light: rgba(224, 36, 45, 0.16);
+  --accent-border: rgba(255, 107, 116, 0.36);
+  --warn-bg: #302a1c;
+  --warn-border: #d99a2b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.40);
 }
 
 * { box-sizing: border-box; }
@@ -70,10 +85,14 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  font-family: -apple-system, "Segoe UI", Tahoma, Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Outfit", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.6;
+}
+
+code, pre {
+  font-family: "Geist Mono", "Cascadia Mono", "Consolas", monospace;
 }
 
 a {

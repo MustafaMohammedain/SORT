@@ -1,0 +1,23 @@
+{
+  "name": "Parcels: grid order inside each block",
+  "levels": [
+    {
+      "criterion": "reading_order",
+      "params": {
+        "start_corner": "TL",
+        "serpentine": true,
+        "point_mode": "point_on_surface"
+      }
+    }
+  ],
+  "partition": {
+    "fields": [
+      "block"
+    ]
+  },
+  "numbering": {
+    "field": "parcel_id",
+    "template": "{@block}-P{n:02d}",
+    "restart_per_group": true
+  }
+}
