@@ -49,8 +49,9 @@ def geometry_kind(geom_or_wkb):
         G = Qgis.GeometryType
         mapping = {G.Point: "point", G.Line: "line", G.Polygon: "polygon"}
     except AttributeError:  # QGIS < 3.30
-        mapping = {QgsWkbTypes.PointGeometry: "point", QgsWkbTypes.LineGeometry: "line",
-                   QgsWkbTypes.PolygonGeometry: "polygon"}
+        mapping = {QgsWkbTypes.GeometryType.PointGeometry: "point",
+                   QgsWkbTypes.GeometryType.LineGeometry: "line",
+                   QgsWkbTypes.GeometryType.PolygonGeometry: "polygon"}
     return mapping.get(gt, "unknown")
 
 
@@ -58,7 +59,7 @@ def wkb_line_type():
     try:
         return Qgis.WkbType.LineString
     except AttributeError:
-        return QgsWkbTypes.LineString
+        return QgsWkbTypes.Type.LineString
 
 
 # --- provider capabilities ---------------------------------------------------------

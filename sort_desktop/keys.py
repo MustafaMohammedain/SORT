@@ -5,8 +5,8 @@ Desktop counterpart of sort_toolkit/qgis_bridge/keys.py, built on Shapely,
 pyproj and rasterio instead of QGIS.
 """
 
+import hashlib
 import math
-import random
 
 import numpy as np
 import shapely
@@ -557,7 +557,10 @@ class KeyBuilder:
             elif key == "provider_order":
                 v = read_index
             elif key == "random":
-                v = random.Random("%s:%s" % (p.get("seed", 1), fid)).random()
+                digest = hashlib.sha256(
+                    ("%s:%s" % (p.get("seed", 1), fid)).encode("utf-8")
+                ).digest()
+                v = int.from_bytes(digest[:8], "big") / float(1 << 64)
             elif key == "coordinate":
                 r = rep(prep["point_mode"])
                 if r is not None:

@@ -605,12 +605,6 @@ def build_stylesheet(theme_name="light"):
         border: none;
         width: 24px;
     }}
-    QSpinBox::up-button, QDoubleSpinBox::up-button,
-    QSpinBox::down-button, QDoubleSpinBox::down-button {{
-        width: 18px;
-        border: none;
-        background: transparent;
-    }}
     QComboBox QAbstractItemView {{
         background-color: {t['surface']};
         color: {t['text']};
@@ -643,20 +637,6 @@ def build_stylesheet(theme_name="light"):
         spacing: 8px;
         color: {t['text']};
         background: transparent;
-    }}
-    QCheckBox::indicator {{
-        width: 16px;
-        height: 16px;
-        border-radius: 5px;
-        border: 1.5px solid {t['line_strong']};
-        background-color: {t['surface']};
-    }}
-    QCheckBox::indicator:hover {{
-        border-color: {t['ink']};
-    }}
-    QCheckBox::indicator:checked {{
-        background-color: {t['ink']};
-        border-color: {t['ink']};
     }}
 
     /* Progress bar */

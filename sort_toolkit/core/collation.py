@@ -10,6 +10,7 @@ mixed columns).
 """
 
 import datetime
+import importlib
 import re
 import unicodedata
 
@@ -105,9 +106,9 @@ class _CollatorKey:
 def _import_qt_collation():
     for module in ("qgis.PyQt.QtCore", "PyQt6.QtCore", "PyQt5.QtCore", "PySide6.QtCore"):
         try:
-            mod = __import__(module, fromlist=["QCollator", "QLocale", "Qt"])
+            mod = importlib.import_module(module)
             return mod.QCollator, mod.QLocale, mod.Qt
-        except Exception:  # noqa: BLE001 - any import problem means "not available"
+        except (ImportError, AttributeError, RuntimeError):
             continue
     return None, None, None
 

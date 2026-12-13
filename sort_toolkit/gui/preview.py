@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """On-canvas preview of an order: path through the features plus numbers."""
 
-from qgis.core import QgsCoordinateTransform, QgsPointXY, QgsProject
+from qgis.core import QgsCoordinateTransform, QgsCsException, QgsPointXY, QgsProject
 from qgis.gui import QgsMapCanvasItem
 from qgis.PyQt.QtCore import QPointF, QRectF, Qt
 from qgis.PyQt.QtGui import QBrush, QColor, QFont, QPainterPath, QPen
@@ -34,7 +34,7 @@ class OrderPreview(QgsMapCanvasItem):
                 continue
             try:
                 p = xf.transform(QgsPointXY(it.point[0], it.point[1]))
-            except Exception:  # noqa: BLE001 - point outside the transform's domain
+            except (QgsCsException, RuntimeError):  # point outside the transform's domain
                 continue
             runs[-1].append((p, str(it.label)))
         self.runs = runs

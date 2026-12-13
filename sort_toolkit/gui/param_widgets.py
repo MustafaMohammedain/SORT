@@ -180,12 +180,11 @@ class ParamForm(QWidget):
             w.toggled.connect(lambda *_: self.changed.emit())
         elif t == "crs":
             w = QgsProjectionSelectionWidget()
-            try:
+            if hasattr(w, "setOptionVisible"):
                 w.setOptionVisible(flag(QgsProjectionSelectionWidget, "CrsOption", "CrsNotSet"),
                                    True)
+            if hasattr(w, "setNotSetText"):
                 w.setNotSetText(tr("Layer CRS"))
-            except Exception:  # noqa: BLE001
-                pass
             w.setCrs(QgsCoordinateReferenceSystem())
             w.crsChanged.connect(lambda *_: self.changed.emit())
         elif t in ("vector_layer", "line_layer", "raster_layer"):

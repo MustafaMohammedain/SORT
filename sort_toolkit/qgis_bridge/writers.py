@@ -11,6 +11,7 @@ from qgis.core import (
     QgsLineSymbol,
     QgsMarkerLineSymbolLayer,
     QgsMarkerSymbol,
+    QgsMessageLog,
     QgsPointXY,
     QgsProject,
     QgsSingleSymbolRenderer,
@@ -318,10 +319,10 @@ def style_sequence_path(layer):
         try:
             from qgis.core import Qgis
             marker_line.setPlacements(Qgis.MarkerLinePlacement.SegmentCenter)
-        except Exception:  # noqa: BLE001 - older API
-            marker_line.setPlacement(QgsMarkerLineSymbolLayer.SegmentCenter)
+        except AttributeError:  # older API
+            marker_line.setPlacement(QgsMarkerLineSymbolLayer.Placement.SegmentCenter)
         marker_line.setRotateSymbols(True)
         symbol.appendSymbolLayer(marker_line)
         layer.setRenderer(QgsSingleSymbolRenderer(symbol))
-    except Exception:  # noqa: BLE001 - styling is cosmetic, never fail the run for it
-        pass
+    except Exception as exc:  # noqa: BLE001 - styling is cosmetic, never fail the run for it
+        QgsMessageLog.logMessage("Could not style sequence path: %s" % exc, "SORT")

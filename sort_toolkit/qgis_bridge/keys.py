@@ -5,8 +5,8 @@ Reads each feature once, requests only the attributes that are needed and
 skips geometry when no criterion uses it.
 """
 
+import hashlib
 import math
-import random
 
 from qgis.core import (
     QgsCoordinateReferenceSystem,
@@ -518,7 +518,10 @@ class KeyBuilder:
             elif key == "provider_order":
                 v = read_index
             elif key == "random":
-                v = random.Random("%s:%s" % (p.get("seed", 1), feature.id())).random()
+                digest = hashlib.sha256(
+                    ("%s:%s" % (p.get("seed", 1), feature.id())).encode("utf-8")
+                ).digest()
+                v = int.from_bytes(digest[:8], "big") / float(1 << 64)
             elif key == "coordinate":
                 r = rep(prep["point_mode"])
                 if r is not None:
