@@ -2,7 +2,8 @@
   <img src="assets/icon.svg" alt="SORT logo" width="96" height="96" />
 </p>
 
-<h1 align="center">SORT — Spatial Ordering &amp; Ranking Toolkit</h1>
+<h1 align="center">SORT 
+Spatial Ordering &amp; Ranking Toolkit</h1>
 
 <p align="center">
   <b>Sort, number, and sequence vector features by any criterion — with unlimited levels, groups, language-aware text order, formatted IDs, non-destructive outputs, and Processing algorithms</b><br/>
