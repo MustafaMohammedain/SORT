@@ -1,374 +1,679 @@
 <!doctype html>
-<html lang="en" data-theme="auto">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SORT | Spatial Ordering &amp; Ranking Toolkit for QGIS and Desktop</title>
-<meta name="description" content="Number parcels by block, order rotated map sheets and sequence survey points by road chainage in QGIS or SORT Desktop. Try interactive examples with sample data.">
+<meta name="description" content="Number parcels by block, order survey points by road chainage, index rotated map sheets, and explore spatial curves in QGIS or SORT Desktop.">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml"><script>
 try {
   const saved = localStorage.getItem("sort-docs-theme");
-  if (["auto","light","dark"].includes(saved)) document.documentElement.dataset.theme = saved;
+  if (["light","dark","auto"].includes(saved)) document.documentElement.dataset.theme = saved;
 } catch {}
 </script>
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body id="top">
-<a class="skip" href="#example">Skip to the worked example</a>
+<a class="skip" href="#example">Skip to the walkthrough</a>
 <header><div class="wrap row head">
-<a class="brand" href="#top" aria-label="SORT home"><img width="41" height="41" src="assets/img/logo.svg" alt="">
+<a class="brand" href="#top" aria-label="SORT home"><img width="38" height="38" src="assets/img/logo.svg" alt="">
 SORT<span>Spatial Ordering &amp; Ranking Toolkit</span></a>
-<nav aria-label="Main"><a href="#example" class="exLink">Examples</a><a href="#guide">Guide</a><a class="secondaryNav" href="https://github.com/MustafaMohammedain/SORT">GitHub ↗</a><div class="options" id="theme" role="group" aria-label="Colour theme"><button type="button" value="auto">Auto</button><button type="button" value="light">Light</button><button type="button" value="dark">Dark</button></div></nav>
+<nav aria-label="Main"><a href="#start">Showcase</a><a href="#example" class="exLink">Walkthrough</a><a href="#review">Methods</a><a href="#get-sort">Get SORT</a><a href="#guide">Guide</a><a class="secondaryNav" href="https://github.com/MustafaMohammedain/SORT">GitHub ↗</a><div class="options" id="theme" role="group" aria-label="Colour theme"><button type="button" value="light">Light</button><button type="button" value="dark">Dark</button><button type="button" value="auto">Auto</button></div></nav>
 </div></header>
-<main><noscript><p class="wrap">The parcel example and reference are available below. Enable JavaScript for the interactive maps, search and code tabs. <a href="#install">Installation instructions</a></p></noscript>
-<span id="intro" aria-hidden="true"></span><section id="start" class="wrap">
-<div class="intro">
-<div class="eyebrow">QGIS plugin &nbsp; / &nbsp; SORT Desktop</div>
-<h1>Number features <br>in map order<em>.</em></h1>
-<p>Assign parcel IDs by block, number rotated map sheets or order survey points by chainage. Preview the sequence before you save a copy.</p>
-<div class="actions"><a href="#example" class="chip primary">See the steps <span aria-hidden="true">↓</span></a><button id="installApp" class="chip" aria-haspopup="dialog">Install SORT <span aria-hidden="true">→</span></button></div>
-<div class="meta">Open source &nbsp;·&nbsp; QGIS 3.34+ &nbsp;·&nbsp; Desktop runs without QGIS</div>
-</div>
-<figure class="mapbox" id="explore">
-<div class="band">
-<div class="tabs" id="datasets" role="group" aria-label="Choose a sample layer">
-<button data-d="parcels" aria-pressed="true">Parcels</button>
-<button data-d="sheets" aria-pressed="false">Map sheets</button>
-<button data-d="survey" aria-pressed="false">Road survey</button>
-</div>
-<select id="choose" aria-label="Choose a block or station range"><option value="0">BLK1</option><option value="1">BLK2</option><option value="2">BLK3</option></select>
-</div>
-<div class="map" tabindex="0" aria-label="Interactive sample map"><svg id="drawing" viewBox="0 0 640 322" role="group" aria-label="Sample features in map order"><title>parcels • zigzag</title><polygon points="69.91,127.2 148.26,127.2 148.26,45.29 69.91,45.29 69.91,127.2" fill="var(--pale)" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="207.91,127.2 309.76,127.2 309.76,53.48 207.91,53.48 207.91,127.2" fill="var(--face)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="345.91,127.2 412.5,127.2 412.5,33 345.91,33 345.91,127.2" fill="var(--shade)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="483.91,127.2 570.09,127.2 570.09,41.19 483.91,41.19 483.91,127.2" fill="var(--face)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="483.91,283 562.25,283 562.25,221.57 483.91,221.57 483.91,283" fill="var(--shade)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="345.91,283 436.01,283 436.01,188.8 345.91,188.8 345.91,283" fill="var(--face)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="207.91,283 278.42,283 278.42,201.09 207.91,201.09 207.91,283" fill="var(--shade)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="69.91,283 167.85,283 167.85,213.38 69.91,213.38 69.91,283" fill="var(--shade)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round"/><line x1="109.08" y1="86.24" x2="258.84" y2="90.34" stroke="#ffffff" stroke-width="6" stroke-dasharray=""/><line x1="109.08" y1="86.24" x2="258.84" y2="90.34" stroke="var(--accent)" stroke-width="3" stroke-dasharray=""/><path transform="translate(183.95999999999998 88.28999999999999) rotate(1.568202676042987) scale(1)" d="M-6 -6 L7 0 L-6 6 L-3 0Z" fill="var(--accent)"/><line x1="258.84" y1="90.34" x2="379.21" y2="80.1" stroke="#ffffff" stroke-width="6" stroke-dasharray=""/><line x1="258.84" y1="90.34" x2="379.21" y2="80.1" stroke="var(--accent)" stroke-width="3" stroke-dasharray=""/><path transform="translate(319.025 85.22) rotate(-4.862503477412726) scale(1)" d="M-6 -6 L7 0 L-6 6 L-3 0Z" fill="var(--accent)"/><line x1="379.21" y1="80.1" x2="527" y2="84.19" stroke="#ffffff" stroke-width="6" stroke-dasharray=""/><line x1="379.21" y1="80.1" x2="527" y2="84.19" stroke="var(--accent)" stroke-width="3" stroke-dasharray=""/><path transform="translate(453.105 82.145) rotate(1.5852218749004336) scale(1)" d="M-6 -6 L7 0 L-6 6 L-3 0Z" fill="var(--accent)"/><line x1="527" y1="84.19" x2="523.08" y2="252.28" stroke="#ffffff" stroke-width="6" stroke-dasharray=""/><line x1="527" y1="84.19" x2="523.08" y2="252.28" stroke="var(--accent)" stroke-width="3" stroke-dasharray=""/><path transform="translate(525.04 168.235) rotate(91.33594355385722) scale(1)" d="M-6 -6 L7 0 L-6 6 L-3 0Z" fill="var(--accent)"/><line x1="523.08" y1="252.28" x2="390.96" y2="235.9" stroke="#ffffff" stroke-width="6" stroke-dasharray=""/><line x1="523.08" y1="252.28" x2="390.96" y2="235.9" stroke="var(--accent)" stroke-width="3" stroke-dasharray=""/><path transform="translate(457.02 244.09) rotate(-172.9326349274793) scale(1)" d="M-6 -6 L7 0 L-6 6 L-3 0Z" fill="var(--accent)"/><line x1="390.96" y1="235.9" x2="243.17" y2="242.05" stroke="#ffffff" stroke-width="6" stroke-dasharray=""/><line x1="390.96" y1="235.9" x2="243.17" y2="242.05" stroke="var(--accent)" stroke-width="3" stroke-dasharray=""/><path transform="translate(317.065 238.97500000000002) rotate(177.61711982018073) scale(1)" d="M-6 -6 L7 0 L-6 6 L-3 0Z" fill="var(--accent)"/><line x1="243.17" y1="242.05" x2="118.88" y2="248.19" stroke="#ffffff" stroke-width="6" stroke-dasharray=""/><line x1="243.17" y1="242.05" x2="118.88" y2="248.19" stroke="var(--accent)" stroke-width="3" stroke-dasharray=""/><path transform="translate(181.02499999999998 245.12) rotate(177.1718535045562) scale(1)" d="M-6 -6 L7 0 L-6 6 L-3 0Z" fill="var(--accent)"/>
-<g role="button" tabindex="0" class="hit" data-id="14" aria-label="Feature 14, BLK1-P01"><title>Feature 14, BLK1-P01</title><polygon class="edge" points="69.91,127.2 148.26,127.2 148.26,45.29 69.91,45.29 69.91,127.2" fill="transparent" stroke="none"/><circle class="halo" cx="109.08" cy="86.24" r="23" fill="none" stroke="none" stroke-width="1.5"/><circle class="node" cx="109.08" cy="86.24" r="20" fill="var(--red)" stroke="white" stroke-width="2.3"/><text class="nodeText" x="109.08" y="92.24" text-anchor="middle" font-size="17" font-weight="600" fill="white">01</text></g>
-<g role="button" tabindex="0" class="hit" data-id="20" aria-label="Feature 20, BLK1-P02"><title>Feature 20, BLK1-P02</title><polygon class="edge" points="207.91,127.2 309.76,127.2 309.76,53.48 207.91,53.48 207.91,127.2" fill="transparent" stroke="none"/><circle class="halo" cx="258.84" cy="90.34" r="23" fill="none" stroke="none" stroke-width="1.5"/><circle class="node" cx="258.84" cy="90.34" r="20" fill="var(--ink)" stroke="white" stroke-width="2.3"/><text class="nodeText" x="258.84" y="96.34" text-anchor="middle" font-size="17" font-weight="600" fill="white">02</text></g>
-<g role="button" tabindex="0" class="hit" data-id="19" aria-label="Feature 19, BLK1-P03"><title>Feature 19, BLK1-P03</title><polygon class="edge" points="345.91,127.2 412.5,127.2 412.5,33 345.91,33 345.91,127.2" fill="transparent" stroke="none"/><circle class="halo" cx="379.21" cy="80.1" r="23" fill="none" stroke="none" stroke-width="1.5"/><circle class="node" cx="379.21" cy="80.1" r="20" fill="var(--ink)" stroke="white" stroke-width="2.3"/><text class="nodeText" x="379.21" y="86.1" text-anchor="middle" font-size="17" font-weight="600" fill="white">03</text></g>
-<g role="button" tabindex="0" class="hit" data-id="17" aria-label="Feature 17, BLK1-P04"><title>Feature 17, BLK1-P04</title><polygon class="edge" points="483.91,127.2 570.09,127.2 570.09,41.19 483.91,41.19 483.91,127.2" fill="transparent" stroke="none"/><circle class="halo" cx="527" cy="84.19" r="23" fill="none" stroke="none" stroke-width="1.5"/><circle class="node" cx="527" cy="84.19" r="20" fill="var(--ink)" stroke="white" stroke-width="2.3"/><text class="nodeText" x="527" y="90.19" text-anchor="middle" font-size="17" font-weight="600" fill="white">04</text></g>
-<g role="button" tabindex="0" class="hit" data-id="5" aria-label="Feature 5, BLK1-P05"><title>Feature 5, BLK1-P05</title><polygon class="edge" points="483.91,283 562.25,283 562.25,221.57 483.91,221.57 483.91,283" fill="transparent" stroke="none"/><circle class="halo" cx="523.08" cy="252.28" r="23" fill="none" stroke="none" stroke-width="1.5"/><circle class="node" cx="523.08" cy="252.28" r="20" fill="var(--ink)" stroke="white" stroke-width="2.3"/><text class="nodeText" x="523.08" y="258.28" text-anchor="middle" font-size="17" font-weight="600" fill="white">05</text></g>
-<g role="button" tabindex="0" class="hit" data-id="9" aria-label="Feature 9, BLK1-P06"><title>Feature 9, BLK1-P06</title><polygon class="edge" points="345.91,283 436.01,283 436.01,188.8 345.91,188.8 345.91,283" fill="transparent" stroke="none"/><circle class="halo" cx="390.96" cy="235.9" r="23" fill="none" stroke="none" stroke-width="1.5"/><circle class="node" cx="390.96" cy="235.9" r="20" fill="var(--ink)" stroke="white" stroke-width="2.3"/><text class="nodeText" x="390.96" y="241.9" text-anchor="middle" font-size="17" font-weight="600" fill="white">06</text></g>
-<g role="button" tabindex="0" class="hit" data-id="1" aria-label="Feature 1, BLK1-P07"><title>Feature 1, BLK1-P07</title><polygon class="edge" points="207.91,283 278.42,283 278.42,201.09 207.91,201.09 207.91,283" fill="transparent" stroke="none"/><circle class="halo" cx="243.17" cy="242.05" r="23" fill="none" stroke="none" stroke-width="1.5"/><circle class="node" cx="243.17" cy="242.05" r="20" fill="var(--ink)" stroke="white" stroke-width="2.3"/><text class="nodeText" x="243.17" y="248.05" text-anchor="middle" font-size="17" font-weight="600" fill="white">07</text></g>
-<g role="button" tabindex="0" class="hit" data-id="23" aria-label="Feature 23, BLK1-P08"><title>Feature 23, BLK1-P08</title><polygon class="edge" points="69.91,283 167.85,283 167.85,213.38 69.91,213.38 69.91,283" fill="transparent" stroke="none"/><circle class="halo" cx="118.88" cy="248.19" r="23" fill="none" stroke="none" stroke-width="1.5"/><rect class="node" x="98.88" y="228.19" height="40" width="40" rx="5" fill="#384452" stroke="white" stroke-width="2.2"/><text class="nodeText" x="118.88" y="254.19" text-anchor="middle" font-size="17" font-weight="600" fill="white">08</text></g>
-<g pointer-events="none"><text x="26" y="22" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="550">N</text><path d="M26 28L34 51L26 45L18 51Z" fill="var(--ink)"/><path d="M26 32L26 44L20 48Z" fill="var(--surface)"/><path d="M18 300 v5 h89.03133903139809 v-5" fill="none" stroke="var(--sub)" stroke-width="2"/><text x="116.03133903139809" y="309" text-anchor="start" fill="var(--sub)" font-size="12" font-weight="550">100 m</text><text x="622" y="309" text-anchor="end" fill="var(--sub)" font-size="12" font-weight="550">EPSG:32640</text></g>
-</svg></div>
-<div class="row tools"><div class="options" id="modes" role="group" aria-label="Map display"><button data-m="source">Input IDs</button><button data-m="reading">Reading</button><button data-m="zigzag">Zigzag</button></div><output id="detail" aria-live="polite">FID 14 → BLK1-P01</output></div>
-<figcaption class="caption" id="caption"><b>Follow 04 → 05.</b> The second row runs right to left. Change blocks to see numbering restart.</figcaption>
-</figure>
+
+<main>
+<noscript><p class="wrap" style="padding:14px 0">Enable JavaScript for the interactive feature slider, live maps and reference search. <a href="#get-sort">Installation instructions</a></p></noscript>
+
+<section id="start" class="wrap">
+  <div class="hero-top">
+    <div class="hero-title-group">
+      <div class="eyebrow">QGIS plugin &nbsp; / &nbsp; SORT Desktop</div>
+      <h1>Number features in map order<em>.</em></h1>
+      <p class="hero-sub">Explore how SORT sequences parcels, survey points, rotated map sheets, and spatial curves. Preview every step before saving a copy.</p>
+    </div>
+    <div class="hero-cta">
+      <div class="actions">
+        <a href="#example" class="chip primary">See walkthrough <span aria-hidden="true">↓</span></a>
+        <button id="installApp" type="button" class="chip" aria-haspopup="dialog">Install SORT <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="meta">Open source &nbsp;·&nbsp; QGIS 3.34+ &nbsp;·&nbsp; Desktop runs without QGIS</div>
+    </div>
+  </div>
+
+  <div class="showcase" id="showcase" tabindex="0" aria-roledescription="carousel" aria-label="SORT ordering feature types">
+    <div class="slide-bar">
+      <div class="slide-pills" id="slidePills" role="tablist" aria-label="Ordering feature types"></div>
+      <span class="slide-counter" id="slideCounter" aria-live="polite">1 / 5</span>
+    </div>
+
+    <div class="slide-stage">
+      <button type="button" class="slide-arrow" id="prevSlide" aria-label="Previous ordering feature">‹</button>
+
+      <div class="slide-body">
+        <div class="slide-copy">
+          <div class="eyebrow" id="slideTag">01 / Cadastral blocks</div>
+          <h2 id="slideTitle">Number parcels by block</h2>
+          <p id="slideDesc">Start at the top left of each block and number parcels row by row or in a serpentine zigzag, restarting cleanly in every group.</p>
+          <div class="slide-chips" id="slideChips"></div>
+          <div class="slide-footer-cta">
+            <a href="#example" class="chip" id="slideAction">See steps &amp; output ↓</a>
+          </div>
+          <div class="slide-dots-mobile">
+            <button type="button" class="slide-arrow" id="prevSlideMobile" aria-label="Previous ordering feature">‹</button>
+            <span class="slide-counter" id="slideMobileCounter">1 / 5</span>
+            <button type="button" class="slide-arrow" id="nextSlideMobile" aria-label="Next ordering feature">›</button>
+          </div>
+        </div>
+
+        <figure class="mapbox" id="explore">
+          <div class="band">
+            <div class="options" id="modes" role="group" aria-label="Ordering mode"></div>
+            <div class="band-right">
+              <select id="choose" aria-label="Choose a block or station range"></select>
+              <button type="button" class="replay-btn" id="replayBtn" aria-label="Replay sequence animation">▶ Replay</button>
+            </div>
+          </div>
+          <div class="map" tabindex="0" aria-label="Interactive sample map">
+            <svg id="drawing" viewBox="0 0 640 322" role="group" aria-label="Sample features in map order"></svg>
+          </div>
+          <div class="row tools">
+            <output id="detail" aria-live="polite"></output>
+            <div class="map-legend" aria-hidden="true">
+              <span class="legend-item"><i class="legend-swatch start"></i>Start</span>
+              <span class="legend-item"><i class="legend-swatch step"></i>Step</span>
+              <span class="legend-item"><i class="legend-swatch end"></i>End</span>
+            </div>
+          </div>
+          <figcaption class="caption" id="caption"></figcaption>
+        </figure>
+      </div>
+
+      <button type="button" class="slide-arrow" id="nextSlide" aria-label="Next ordering feature">›</button>
+    </div>
+  </div>
 </section>
-<span id="quickstart"></span><section id="example"><div class="wrap">
-<div class="row topline"><div><div id="caseTag" class="eyebrow">01   /   Cadastral mapping</div><h2 id="headline">Number parcels by block</h2>
-<p id="overview">Start at the top left of each block. Give all eight parcels a two-digit number and keep the block name in the ID.</p></div>
-<a class="chip" id="download" target="_blank" rel="noopener" href="https://github.com/MustafaMohammedain/SORT/blob/main/sample_data/sort_demo_pack.gpkg">Get sample data <span>↗</span></a></div>
-<div class="grid">
-<div class="panel">
-<div class="paneltop">
-<div id="formats" class="tabs" role="group" aria-label="Instructions format">
-<button data-f="steps" aria-pressed="true">QGIS steps</button><button data-f="spec" aria-pressed="false">JSON</button><button data-f="code" aria-pressed="false">PyQGIS</button></div>
-<div class="actionbar"><button id="export" hidden>Save</button><button id="copy" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3V16H5"/></svg><span aria-live="polite">Copy</span></button></div>
-</div>
-<ol id="steps"><li><div>Open <code>sort_demo_pack.gpkg</code> and add <code>parcels</code>. In <b>Vector → SORT</b>, choose <code>parcels</code> as the input.</div></li><li><div>Select <b>Grid</b> for reading order. Use <b>Point on surface</b>, <b>Rows</b> and <b>Top-left</b>. Turn on <b>Serpentine</b>.</div></li><li><div>Group by <code>block</code>. Enable <b>Restart numbering in each group</b>. Set the order field to <code>parcel_id</code> and the ID template to <code>{@block}-P{n:02d}</code>.</div></li><li><div>Click <b>Preview on map</b>. Clear <b>Write the order to this layer</b>, choose <b>Create a new sorted layer</b> and click <b>Run</b>.</div></li></ol><p id="runTip" hidden></p><pre id="snippet" tabindex="0" hidden></pre>
-<div id="check"><b>Check the result.</b> You should see 24 unique IDs. After <code>BLK1-P08</code> comes <code>BLK2-P01</code>.</div>
-</div>
-<div>
-<div class="panel">
-<div class="paneltop"><h3>Expected output</h3><small id="numrows">24 features</small></div>
-<div id="tbl" tabindex="0" aria-label="Expected result table"><table><thead>
-<tr><th scope="col">orig_fid</th><th scope="col">name</th><th scope="col">block</th><th scope="col">parcel_id</th></tr></thead><tbody>
-<tr data-id="14"><td><button aria-label="Show feature 14 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">14</button></td><td>Nizwa</td><td>BLK1</td><td>BLK1-P01</td></tr>
-<tr data-id="20"><td><button aria-label="Show feature 20 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">20</button></td><td>Salalah</td><td>BLK1</td><td>BLK1-P02</td></tr>
-<tr data-id="19"><td><button aria-label="Show feature 19 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">19</button></td><td>Muscat</td><td>BLK1</td><td>BLK1-P03</td></tr>
-<tr data-id="17"><td><button aria-label="Show feature 17 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">17</button></td><td>Sohar</td><td>BLK1</td><td>BLK1-P04</td></tr>
-<tr data-id="5"><td><button aria-label="Show feature 5 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">5</button></td><td>A1</td><td>BLK1</td><td>BLK1-P05</td></tr>
-<tr data-id="9"><td><button aria-label="Show feature 9 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">9</button></td><td>A2</td><td>BLK1</td><td>BLK1-P06</td></tr>
-<tr data-id="1"><td><button aria-label="Show feature 1 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">1</button></td><td>A10</td><td>BLK1</td><td>BLK1-P07</td></tr>
-<tr data-id="23"><td><button aria-label="Show feature 23 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">23</button></td><td>Sur</td><td>BLK1</td><td>BLK1-P08</td></tr>
-<tr data-id="13"><td><button aria-label="Show feature 13 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">13</button></td><td>Barka</td><td>BLK2</td><td>BLK2-P01</td></tr>
-<tr data-id="15"><td><button aria-label="Show feature 15 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">15</button></td><td>B10</td><td>BLK2</td><td>BLK2-P02</td></tr>
-<tr data-id="24"><td><button aria-label="Show feature 24 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">24</button></td><td>B2</td><td>BLK2</td><td>BLK2-P03</td></tr>
-<tr data-id="16"><td><button aria-label="Show feature 16 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">16</button></td><td>Seeb</td><td>BLK2</td><td>BLK2-P04</td></tr>
-<tr data-id="4"><td><button aria-label="Show feature 4 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">4</button></td><td>Quriyat</td><td>BLK2</td><td>BLK2-P05</td></tr>
-<tr data-id="6"><td><button aria-label="Show feature 6 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">6</button></td><td>Amerat</td><td>BLK2</td><td>BLK2-P06</td></tr>
-<tr data-id="11"><td><button aria-label="Show feature 11 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">11</button></td><td>Bawshar</td><td>BLK2</td><td>BLK2-P07</td></tr>
-<tr data-id="22"><td><button aria-label="Show feature 22 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">22</button></td><td>Muttrah</td><td>BLK2</td><td>BLK2-P08</td></tr>
-<tr data-id="12"><td><button aria-label="Show feature 12 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">12</button></td><td>Ibri</td><td>BLK3</td><td>BLK3-P01</td></tr>
-<tr data-id="18"><td><button aria-label="Show feature 18 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">18</button></td><td>Bahla</td><td>BLK3</td><td>BLK3-P02</td></tr>
-<tr data-id="2"><td><button aria-label="Show feature 2 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">2</button></td><td>Ibra</td><td>BLK3</td><td>BLK3-P03</td></tr>
-<tr data-id="10"><td><button aria-label="Show feature 10 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">10</button></td><td>Samail</td><td>BLK3</td><td>BLK3-P04</td></tr>
-<tr data-id="7"><td><button aria-label="Show feature 7 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">7</button></td><td>Suwaiq</td><td>BLK3</td><td>BLK3-P05</td></tr>
-<tr data-id="3"><td><button aria-label="Show feature 3 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">3</button></td><td>Musannah</td><td>BLK3</td><td>BLK3-P06</td></tr>
-<tr data-id="8"><td><button aria-label="Show feature 8 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">8</button></td><td>Liwa</td><td>BLK3</td><td>BLK3-P07</td></tr>
-<tr data-id="21"><td><button aria-label="Show feature 21 on the map" style="padding:0;text-decoration:underline;text-underline-offset:3px">21</button></td><td>Shinas</td><td>BLK3</td><td>BLK3-P08</td></tr></tbody></table></div>
-<div class="tblnote" id="tblnote">Select a row or map feature to match its original ID to its new number. The field <code>orig_fid</code> preserves the source ID.</div></div>
-<details class="aux" id="pathmore"><summary>Draw one path per block in PyQGIS</summary><p>Run this after the PyQGIS example above. It uses the same <code>result</code> layer and creates three lines, each through eight parcels.</p><button id="extraCopy" type="button">Copy path script</button><pre id="extra" tabindex="0">paths = processing.run(<span class="str">"sort:sequencepath"</span>, {
-    <span class="str">"INPUT"</span>: result,
-    <span class="str">"ORDER_EXPRESSION"</span>: <span class="str">'"parcel_id"'</span>,
-    <span class="str">"GROUP_EXPRESSION"</span>: <span class="str">'"block"'</span>,
-    <span class="str">"POINT_MODE"</span>: <span class="kw">2</span>,  <span class="cm"># Point on surface</span>
-    <span class="str">"OUTPUT"</span>: <span class="str">"memory:"</span>
-})[<span class="str">"OUTPUT"</span>]
-paths.setName(<span class="str">"Parcel paths"</span>)
-project.addMapLayer(paths)
-</pre></details>
-<div class="row aux"><a href="#explore">Change the example ↑</a><a href="#processing">Processing reference ↓</a></div>
-</div>
-</div>
-</div></section>
-<section id="review" class="wrap"><div class="eyebrow">Spatial methods</div><h2>How SORT chooses the next feature</h2>
-<article id="comparison"><div class="method"><div><div class="eyebrow">16 features</div><h3>Compare spatial orders</h3><div id="methodBtns" role="group" aria-label="Spatial order"></div><p aria-live="polite"><strong id="modeName"></strong> &nbsp;<span id="orderCaption"></span></p></div><div class="figureWrap"><svg id="orderView" viewBox="0 0 352 290" role="img" aria-label="Numbered spatial sequence"></svg></div></div></article>
-<article class="redraw"><div><h3>Where does SORT place the point?</h3><p>Each method uses the same parcel. The dot marks where SORT measures the parcel’s position.</p><p>The centroid falls in the opening of this C-shaped parcel. Use <b>Point on surface</b> when the point must fall inside.</p></div><div tabindex="0" aria-label="Compare three polygon point methods"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 274" role="img" aria-label="Three ways to place a point on the same concave parcel" font-family="Segoe UI, Arial, sans-serif"><title>Three ways to place a point on the same concave parcel</title><rect width="900" height="274" fill="var(--canvas)" rx="12"/><g transform="translate(0 0)"><text x="150" y="36" fill="var(--ink)" font-size="19" text-anchor="middle" font-weight="700">Centroid</text><path d="M60 63 H240 V99 H114 V167 H240 V203 H60 Z" fill="var(--shade)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" /><circle cx="136.0909090909091" cy="133.0" r="8" fill="#c50f22" stroke="#ffffff" stroke-width="2"/><text x="150" y="244" fill="var(--sub)" font-size="16" text-anchor="middle" font-weight="500">Falls outside this parcel.</text></g>
-<path d="M300 24 v226" fill="none" stroke="var(--line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" /><g transform="translate(300 0)"><text x="150" y="36" fill="var(--ink)" font-size="19" text-anchor="middle" font-weight="700">Point on surface</text><path d="M60 63 H240 V99 H114 V167 H240 V203 H60 Z" fill="var(--shade)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" /><circle cx="87.0" cy="133.0" r="8" fill="#384452" stroke="#ffffff" stroke-width="2"/><text x="150" y="244" fill="var(--sub)" font-size="16" text-anchor="middle" font-weight="500">Lies inside the parcel.</text></g>
-<path d="M600 24 v226" fill="none" stroke="var(--line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" /><g transform="translate(600 0)"><text x="150" y="36" fill="var(--ink)" font-size="19" text-anchor="middle" font-weight="700">Pole of inaccessibility</text><path d="M60 63 H240 V99 H114 V167 H240 V203 H60 Z" fill="var(--shade)" stroke="var(--silver)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" /><circle cx="87.65" cy="175.35" r="27.65" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 3" fill="var(--pale)"/><circle cx="87.6470947265625" cy="175.3529052734375" r="8" fill="#384452" stroke="#ffffff" stroke-width="2"/><text x="150" y="244" fill="var(--sub)" font-size="16" text-anchor="middle" font-weight="500">Maximises edge clearance.</text></g>
-</svg></div></article>
-<article class="redraw"><div><h3>What breaks a chainage tie?</h3><p>Two survey points share a station at 120 m. SORT measures chainage from the start of the reference line. The second rule only affects points at the same chainage.</p><p>Here both rules are ascending. Looking along the line, left offsets are negative and right offsets are positive. </p></div><div tabindex="0" aria-label="Chainage tie example"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 295" role="img" aria-label="Two features at chainage 120 metres ordered by signed offset, and a third at 180 metres" font-family="Segoe UI, Arial, sans-serif"><title>Two features at chainage 120 metres ordered by signed offset, and a third at 180 metres</title><rect width="900" height="295" fill="var(--canvas)" rx="12"/><path d="M90 155 H810" fill="none" stroke="var(--silver)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" /><path d="M90 155 H800" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 7"/><path d="M797 141 L820 155 L797 169 Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" /><text x="137" y="127" fill="var(--ink)" font-size="16" text-anchor="middle" font-weight="650">Line direction</text><path d="M90 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><text x="90" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">0 m</text><path d="M180 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M270 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><text x="270" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">60 m</text><path d="M360 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M450 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><text x="419" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">120 m</text><path d="M540 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M630 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><text x="630" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">180 m</text><path d="M720 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><path d="M810 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" /><text x="810" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">240 m</text><path d="M450 83 V155" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/><circle cx="450" cy="83" r="14" fill="#384452" stroke="#ffffff" stroke-width="2"/><text x="450" y="88" fill="white" font-size="14" text-anchor="middle" font-weight="700">1</text><text x="500" y="88" fill="var(--red)" font-size="15" text-anchor="middle" font-weight="700">−24 m</text><path d="M450 209 V155" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/><circle cx="450" cy="209" r="14" fill="#c50f22" stroke="#ffffff" stroke-width="2"/><text x="450" y="214" fill="white" font-size="14" text-anchor="middle" font-weight="700">2</text><text x="500" y="214" fill="var(--red)" font-size="15" text-anchor="middle" font-weight="700">+18 m</text><path d="M630 119 V155" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/><circle cx="630" cy="119" r="14" fill="#384452" stroke="#ffffff" stroke-width="2"/><text x="630" y="124" fill="white" font-size="14" text-anchor="middle" font-weight="700">3</text><text x="680" y="124" fill="var(--red)" font-size="15" text-anchor="middle" font-weight="700">−12 m</text><text x="450" y="40" fill="var(--ink)" font-size="21" text-anchor="middle" font-weight="700">Sort by chainage, then by signed offset</text><text x="450" y="266" fill="var(--sub)" font-size="17" text-anchor="middle" font-weight="500">At 120 m, the left point (−24 m) comes before the right point (+18 m).</text></svg></div></article>
-<article class="redraw"><div><h3>What changes between curves?</h3><p>Both paths visit each of the 16 cells once. The results come from SORT at curve order 2.</p><p>Follow steps 8 and 9. Hilbert moves one cell to the right. Morton jumps back across the grid.</p></div><div tabindex="0" aria-label="Compare Hilbert and Morton order"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 385" role="img" aria-label="The same 16 cells in Hilbert order and Morton order, computed with SORT Core" font-family="Segoe UI, Arial, sans-serif"><title>The same 16 cells in Hilbert order and Morton order, computed with SORT Core</title><rect width="820" height="385" fill="var(--canvas)" rx="12"/><g transform="translate(0 0)"><text x="205" y="36" fill="var(--ink)" font-size="21" text-anchor="middle" font-weight="700">Hilbert</text><path d="M77 57 h256 M77 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 121 h256 M141 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 185 h256 M205 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 249 h256 M269 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 313 h256 M333 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M109 281 L173 281" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 281 L173 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 217 L109 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M109 217 L109 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M109 153 L109 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M109 89 L173 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 89 L173 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 153 L237 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M237 153 L237 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M237 89 L301 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M301 89 L301 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M301 153 L301 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M301 217 L237 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M237 217 L237 281" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M237 281 L301 281" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><circle cx="109" cy="281" r="15.5" fill="#c50f22" stroke="#ffffff" stroke-width="2"/><text x="109" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">1</text><circle cx="173" cy="281" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">2</text><circle cx="173" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">3</text><circle cx="109" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="109" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">4</text><circle cx="109" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="109" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">5</text><circle cx="109" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="109" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">6</text><circle cx="173" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">7</text><circle cx="173" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">8</text><circle cx="237" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">9</text><circle cx="237" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">10</text><circle cx="301" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">11</text><circle cx="301" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">12</text><circle cx="301" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">13</text><circle cx="237" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">14</text><circle cx="237" cy="281" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">15</text><circle cx="301" cy="281" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">16</text><text x="205" y="355" fill="var(--sub)" font-size="16" text-anchor="middle" font-weight="500">Each step crosses a shared edge.</text></g>
-<g transform="translate(410 0)"><text x="205" y="36" fill="var(--ink)" font-size="21" text-anchor="middle" font-weight="700">Morton (Z-order)</text><path d="M77 57 h256 M77 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 121 h256 M141 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 185 h256 M205 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 249 h256 M269 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M77 313 h256 M333 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M109 281 L173 281" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 281 L109 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M109 217 L173 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 217 L237 281" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M237 281 L301 281" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M301 281 L237 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M237 217 L301 217" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M301 217 L109 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M109 153 L173 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 153 L109 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M109 89 L173 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M173 89 L237 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M237 153 L301 153" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><path d="M301 153 L237 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/><path d="M237 89 L301 89" fill="none" stroke="var(--red)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" /><circle cx="109" cy="281" r="15.5" fill="#c50f22" stroke="#ffffff" stroke-width="2"/><text x="109" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">1</text><circle cx="173" cy="281" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">2</text><circle cx="109" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="109" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">3</text><circle cx="173" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">4</text><circle cx="237" cy="281" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">5</text><circle cx="301" cy="281" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="286" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">6</text><circle cx="237" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">7</text><circle cx="301" cy="217" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="222" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">8</text><circle cx="109" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="109" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">9</text><circle cx="173" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">10</text><circle cx="109" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="109" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">11</text><circle cx="173" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="173" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">12</text><circle cx="237" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">13</text><circle cx="301" cy="153" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="158" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">14</text><circle cx="237" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="237" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">15</text><circle cx="301" cy="89" r="15.5" fill="#0f1722" stroke="#ffffff" stroke-width="2"/><text x="301" y="94" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">16</text><text x="205" y="355" fill="var(--sub)" font-size="16" text-anchor="middle" font-weight="500">The jump from 8 to 9 spans the grid.</text></g>
-<path d="M410 20 V365" fill="none" stroke="var(--line)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" /></svg></div></article>
+
+<section id="example">
+  <div class="wrap">
+    <div class="row topline">
+      <div>
+        <div id="caseTag" class="eyebrow">01 / Cadastral mapping</div>
+        <h2 id="headline">Number parcels by block</h2>
+        <p id="overview">Start at the top left of each block. Give all eight parcels a two-digit number and keep the block name in the ID.</p>
+      </div>
+      <div class="example-actions">
+        <div class="tabs" id="exampleTabs" role="group" aria-label="Choose a worked example">
+          <button type="button" data-ex="parcels" aria-pressed="true">Parcels</button>
+          <button type="button" data-ex="survey" aria-pressed="false">Road survey</button>
+          <button type="button" data-ex="sheets" aria-pressed="false">Map sheets</button>
+        </div>
+        <a class="chip" id="download" target="_blank" rel="noopener" href="https://github.com/MustafaMohammedain/SORT/blob/main/sample_data/sort_demo_pack.gpkg">Get sample data <span>↗</span></a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="paneltop">
+          <h3>Step-by-step in SORT</h3>
+          <small>QGIS plugin &amp; Desktop</small>
+        </div>
+        <ol id="steps"></ol>
+        <div id="check"></div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="paneltop">
+            <h3>Expected output</h3>
+            <small id="numrows">24 features</small>
+          </div>
+          <div id="tbl" tabindex="0" aria-label="Expected result table"></div>
+          <div class="tblnote" id="tblnote">Select a row or map feature to match its original ID to its new number. The field <code>orig_fid</code> preserves the source ID.</div>
+        </div>
+        <div class="row aux"><a href="#explore">Back to live map ↑</a><a href="#review">Compare spatial methods ↓</a></div>
+      </div>
+    </div>
+  </div>
 </section>
-<section id="guide"><div class="wrap">
-<div class="row topline"><div><div class="eyebrow">SORT 0.1.0</div><h2>Guide &amp; reference</h2></div>
-<label id="search"><span>Find a topic</span><input type="search" placeholder="Try offset or ID template" id="filter" autocomplete="off"></label></div>
-<div id="matches" role="status" aria-live="polite"></div>
-<div class="reference"><div class="contents"><a href="#setup">Get started</a><a href="#workflows">Workflows</a><a href="#criteria">Sort criteria</a><a href="#results">Numbering &amp; outputs</a><a href="#automation">Automation</a><a href="#help">Help &amp; performance</a></div>
-<div id="chapters">
-<div class="chapter" id="setup"><h3>Get started</h3>
-<details class="topic" id="install" open><summary>Install the QGIS plugin</summary>
-<div class="info"><ol><li>Get <code>sort_toolkit-0.1.0.zip</code> from <a href="https://github.com/MustafaMohammedain/SORT/releases/latest">GitHub Releases</a>. If you have the source checkout, use the plugin ZIP in <code>dist</code>.</li>
-<li>In QGIS, open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong>. Select the ZIP and choose <strong>Install Plugin</strong>.</li>
-<li>Open <strong>Vector → SORT</strong>. Choose a layer, then use <strong>Grid</strong> for map sheets or <strong>Advanced</strong> to add a second rule.</li></ol>
-<p>The plugin uses the Python and Qt packages bundled with QGIS. Its declared range is QGIS 3.34 through 4.99.</p></div></details>
 
-<details class="topic" id="desktop"><summary>Use SORT Desktop without QGIS</summary>
-<div class="info"><p>Download and extract the <a href="https://github.com/MustafaMohammedain/SORT/archive/refs/heads/main.zip">source archive</a>. Install Python 3.10–3.13. On Windows, double-click <code>SORT Desktop.bat</code>. On Linux or macOS, run <code>./run_desktop.sh</code> from the project folder.</p>
-<p>The first launch creates <code>.venv-desktop</code> and installs the packages in <code>requirements-desktop.txt</code>. Later launches reuse that environment.</p>
-<ol><li>Choose <strong>File → Open layer</strong> and select a GeoPackage, Shapefile, GeoJSON, FlatGeobuf or CSV file.</li>
-<li>Choose a quick sort or build a rule under <strong>Advanced</strong>. Press <strong>F5</strong> to check the map and table.</li>
-<li>Use <strong>Save result</strong> (Ctrl+S) to write a sorted copy. The <code>orig_fid</code> field preserves the original feature ID.</li></ol>
-<figure class="desktop"><a href="assets/img/desktop-preview.png" class="lightshot" target="_blank" rel="noopener"><img src="assets/img/desktop-preview.png" alt="SORT Desktop with parcel IDs and a separate sequence per block" loading="lazy"></a><a href="assets/img/desktop-preview-dark.png" class="darkshot" target="_blank" rel="noopener"><img src="assets/img/desktop-preview-dark.png" alt="SORT Desktop sorting survey points with East / North" loading="lazy"></a><figcaption>Open the screenshot at full size to inspect the map and settings.</figcaption></figure>
-<p>Desktop supports a subset of QGIS expressions and does not read M values. It measures polygon orientation along the long side of the minimum rotated rectangle. Use QGIS for in-place edits or project-specific expressions.</p></div></details>
+<section id="review" class="wrap">
+  <div class="eyebrow">Spatial methods</div>
+  <h2>How SORT chooses the next feature</h2>
 
-<details class="topic" id="samples"><summary>Choose a sample dataset</summary>
-<div class="info"><p>The <a href="https://github.com/MustafaMohammedain/SORT/tree/main/sample_data">sample folder</a> contains the six-layer <code>sort_demo_pack.gpkg</code> in EPSG:32640, a separate <code>points_simple.gpkg</code> and an aligned elevation raster. Features are shuffled so the order is easy to check.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Layer</th><th scope="col">Features</th><th scope="col">Try this</th></tr></thead>
-<tbody>
-<tr><td><code>parcels</code></td><td>24</td><td>Restart IDs in each of three blocks.</td></tr>
-<tr><td><code>rotated_map_sheets</code></td><td>48</td><td>Use a 25° counter-clockwise grid rotation.</td></tr>
-<tr><td><code>survey_points_3d</code></td><td>36</td><td>Compare station numbers with the distance along the road.</td></tr>
-<tr><td><code>road_corridor</code></td><td>1</td><td>Use this line as the reference for chainage and offset.</td></tr>
-<tr><td><code>flight_strips</code></td><td>30</td><td>Follow five strips of six frames each.</td></tr>
-<tr><td><code>landmarks_radial</code></td><td>16</td><td>Start at north and number clockwise.</td></tr>
-</tbody></table></div><p>For a first test, open the 20 points in <code>points_simple.gpkg</code> and sort by easting. The sample folder also includes Natural Earth vectors and a QGIS training DEM.</p>
-<p><a href="assets/img/sample-atlas.png" target="_blank" rel="noopener">Open the sample atlas ↗</a></p></div></details>
+  <article id="comparison">
+    <div class="method">
+      <div>
+        <div class="method-head">
+          <div class="eyebrow">16 features</div>
+          <button type="button" class="replay-btn" id="replayOrderBtn" aria-label="Replay spatial order animation">▶ Replay</button>
+        </div>
+        <h3>Compare all seven spatial orders</h3>
+        <div id="methodBtns" role="group" aria-label="Spatial order"></div>
+        <p aria-live="polite"><strong id="modeName"></strong> &nbsp;<span id="orderCaption"></span></p>
+      </div>
+      <div class="figureWrap">
+        <svg id="orderView" viewBox="0 0 352 290" role="img" aria-label="Numbered spatial sequence"></svg>
+      </div>
+    </div>
+  </article>
 
-</div>
-<div class="chapter" id="workflows"><h3>Workflows</h3>
-<details class="topic" id="use-cases"><summary>Choose the right setup for a job</summary>
-<div class="info"><p>Switch to a worked example to see the input, rules and resulting attributes together.</p><div class="jumpRow"><button type="button" class="jump" data-run="parcels">Number parcels <span aria-hidden="true">↑</span></button><button type="button" class="jump" data-run="sheets">Index rotated sheets <span aria-hidden="true">↑</span></button><button type="button" class="jump" data-run="survey">Order survey points <span aria-hidden="true">↑</span></button></div>
-<h4>Select the ten largest features in each region</h4><p>Group by region, sort area in descending order and choose <b>Row number</b>. Start at 1, use a step of 1 and restart in each group. Write <code>sort_order</code> to a new layer. In QGIS, select by expression using <code>"sort_order" &lt;= 10</code>. The <b>Select the first</b> control counts across the full sequence.</p>
-<h4>Sequence UAV frames along flight strips</h4><p>For the sample <code>flight_strips</code> layer, load preset 08. Use columns, the lower-left corner, alternating direction and a rotation of 18°. Draw a sequence path and check the turns between strips.</p></div></details>
+  <article class="redraw">
+    <div>
+      <h3>Where does SORT place the point?</h3>
+      <p>Each method uses the same parcel. The dot marks where SORT measures the parcel’s position.</p>
+      <p>The centroid falls in the opening of this C-shaped parcel. Use <b>Point on surface</b> when the point must fall inside.</p>
+    </div>
+    <div tabindex="0" aria-label="Compare three polygon point methods">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 274" role="img" aria-label="Three ways to place a point on the same concave parcel" font-family="Outfit, Segoe UI, Arial, sans-serif">
+        <title>Three ways to place a point on the same concave parcel</title>
+        <rect width="900" height="274" fill="var(--canvas)" stroke="var(--line)" stroke-width="1.2" rx="12"/>
+        <g transform="translate(0 0)">
+          <text x="150" y="36" fill="var(--ink)" font-size="18.5" text-anchor="middle" font-weight="650">Centroid</text>
+          <path d="M60 63 H240 V99 H114 V167 H240 V203 H60 Z" fill="var(--poly-b)" stroke="var(--poly-stroke)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="136.09" cy="133" r="8" fill="#c50f22" stroke="#ffffff" stroke-width="2"/>
+          <text x="150" y="244" fill="var(--sub)" font-size="15.5" text-anchor="middle" font-weight="500">Falls outside this parcel.</text>
+        </g>
+        <path d="M300 24 v226" fill="none" stroke="var(--line)" stroke-width="1"/>
+        <g transform="translate(300 0)">
+          <text x="150" y="36" fill="var(--ink)" font-size="18.5" text-anchor="middle" font-weight="650">Point on surface</text>
+          <path d="M60 63 H240 V99 H114 V167 H240 V203 H60 Z" fill="var(--poly-b)" stroke="var(--poly-stroke)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="87" cy="133" r="8" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
+          <text x="150" y="244" fill="var(--sub)" font-size="15.5" text-anchor="middle" font-weight="500">Lies inside the parcel.</text>
+        </g>
+        <path d="M600 24 v226" fill="none" stroke="var(--line)" stroke-width="1"/>
+        <g transform="translate(600 0)">
+          <text x="150" y="36" fill="var(--ink)" font-size="18.5" text-anchor="middle" font-weight="650">Pole of inaccessibility</text>
+          <path d="M60 63 H240 V99 H114 V167 H240 V203 H60 Z" fill="var(--poly-b)" stroke="var(--poly-stroke)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="87.65" cy="175.35" r="27.65" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 3" fill="var(--pale)"/>
+          <circle cx="87.65" cy="175.35" r="8" fill="var(--ink)" stroke="#ffffff" stroke-width="2"/>
+          <text x="150" y="244" fill="var(--sub)" font-size="15.5" text-anchor="middle" font-weight="500">Maximises edge clearance.</text>
+        </g>
+      </svg>
+    </div>
+  </article>
 
-<details class="topic" id="presets"><summary>Start from one of the eight presets</summary>
-<div class="info"><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Preset</th><th scope="col">What to check</th><th scope="col">Output</th></tr></thead>
-<tbody>
-<tr><td>01 · Map sheets</td><td>Start at the upper left and alternate rows. Set the grid angle.</td><td><code>S001</code>, <code>S002</code>…</td></tr>
-<tr><td>02 · Parcels</td><td>Choose the block field. The preset uses a point on surface and restarts per group.</td><td><code>{group}-P{n:03d}</code></td></tr>
-<tr><td>03 · Survey points</td><td>Set the same reference line for chainage and offset.</td><td><code>station</code> and <code>chainage</code></td></tr>
-<tr><td>04 · Largest first</td><td>Rank by descending area with shared ranks for ties.</td><td><code>size_rank</code></td></tr>
-<tr><td>05 · Clockwise</td><td>Start at north and check the centre.</td><td><code>sort_order</code></td></tr>
-<tr><td>06 · Alphabetical</td><td>Choose a name field and a language.</td><td><code>sort_order</code></td></tr>
-<tr><td>07 · Field visits</td><td>Check the start corner and the 2-opt setting.</td><td><code>visit_no</code></td></tr>
-<tr><td>08 · Flight strips</td><td>Specify the rotation of the columns. Start at the lower left.</td><td><code>strip_no</code></td></tr>
-</tbody></table></div><p>The interactive examples use two-digit IDs to match the sample recipes. The built-in parcel and sheet presets use three digits. You can change the template before you run either preset.</p></div></details>
+  <article class="redraw">
+    <div>
+      <h3>What breaks a chainage tie?</h3>
+      <p>Two survey points share a station at 120 m. SORT measures chainage from the start of the reference line. The second rule only affects points at the same chainage.</p>
+      <p>Here both rules are ascending. Looking along the line, left offsets are negative and right offsets are positive.</p>
+    </div>
+    <div tabindex="0" aria-label="Chainage tie example">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 295" role="img" aria-label="Two features at chainage 120 metres ordered by signed offset, and a third at 180 metres" font-family="Outfit, Segoe UI, Arial, sans-serif">
+        <title>Two features at chainage 120 metres ordered by signed offset, and a third at 180 metres</title>
+        <rect width="900" height="295" fill="var(--canvas)" stroke="var(--line)" stroke-width="1.2" rx="12"/>
+        <path d="M90 155 H810" fill="none" stroke="var(--road-fill)" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M90 155 H800" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 7"/>
+        <path d="M797 141 L820 155 L797 169 Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="1" stroke-linejoin="round"/>
+        <text x="137" y="127" fill="var(--ink)" font-size="16" text-anchor="middle" font-weight="650">Line direction</text>
+        <path d="M90 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="90" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">0 m</text>
+        <path d="M180 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <path d="M270 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="270" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">60 m</text>
+        <path d="M360 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <path d="M450 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="419" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">120 m</text>
+        <path d="M540 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <path d="M630 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="630" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">180 m</text>
+        <path d="M720 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <path d="M810 145 v20" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="810" y="188" fill="var(--sub)" font-size="14" text-anchor="middle" font-weight="600">240 m</text>
+        <path d="M450 83 V155" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 5"/>
+        <rect x="432" y="70" width="36" height="26" rx="9" fill="#c50f22" stroke="#ffffff" stroke-width="2"/>
+        <text x="450" y="88" fill="#ffffff" font-family="Geist, monospace" font-size="13.5" text-anchor="middle" font-weight="700">01</text>
+        <text x="506" y="88" fill="var(--red)" font-size="15" text-anchor="middle" font-weight="700">−24 m</text>
+        <path d="M450 209 V155" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 5"/>
+        <rect x="432" y="196" width="36" height="26" rx="9" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.8"/>
+        <text x="450" y="214" fill="var(--label-ink)" font-family="Geist, monospace" font-size="13.5" text-anchor="middle" font-weight="700">02</text>
+        <text x="506" y="214" fill="var(--red)" font-size="15" text-anchor="middle" font-weight="700">+18 m</text>
+        <path d="M630 119 V155" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 5"/>
+        <rect x="612" y="106" width="36" height="26" rx="9" fill="var(--label-end-bg)" stroke="#ffffff" stroke-width="2"/>
+        <text x="630" y="124" fill="var(--label-end-ink)" font-family="Geist, monospace" font-size="13.5" text-anchor="middle" font-weight="700">03</text>
+        <text x="686" y="124" fill="var(--red)" font-size="15" text-anchor="middle" font-weight="700">−12 m</text>
+        <text x="450" y="40" fill="var(--ink)" font-size="20" text-anchor="middle" font-weight="670">Sort by chainage, then by signed offset</text>
+        <text x="450" y="266" fill="var(--sub)" font-size="16" text-anchor="middle" font-weight="500">At 120 m, the left point (−24 m) comes before the right point (+18 m).</text>
+      </svg>
+    </div>
+  </article>
 
-</div>
-<div class="chapter" id="criteria"><h3>Sort criteria</h3>
-<details class="topic" id="rep-points"><summary>Pick a representative point</summary>
-<div class="info"><p>When a rule needs one location per line or polygon, choose the point that matches your task. <a href="#review">Compare three positions on a concave polygon.</a></p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Point</th><th scope="col">Spec value</th><th scope="col">When to use it</th></tr></thead>
-<tbody>
-<tr><td>Centroid (area/length weighted)</td><td><code>centroid</code></td><td>Regular parcels or map sheets. A concave feature can have an external centroid.</td></tr>
-<tr><td>Mean of vertices</td><td><code>vertex_mean</code></td><td>Give each vertex equal weight. The duplicate ring closure is excluded.</td></tr>
-<tr><td>Point on surface</td><td><code>point_on_surface</code></td><td>Keep the point inside a valid polygon, even around a hole.</td></tr>
-<tr><td>Pole of inaccessibility</td><td><code>pole</code></td><td>Place a label well away from the boundary.</td></tr>
-<tr><td>Bounding box centre</td><td><code>bbox_center</code></td><td>Use the centre of the axis-aligned extent.</td></tr>
-<tr><td>First vertex</td><td><code>first_vertex</code></td><td>Use the digitised start of a line.</td></tr>
-<tr><td>Last vertex</td><td><code>last_vertex</code></td><td>Use the digitised end of a line.</td></tr>
-<tr><td>Line midpoint (half length)</td><td><code>midpoint</code></td><td>Find the point halfway along the length of a curved line.</td></tr>
-</tbody></table></div></div></details>
+  <article class="redraw">
+    <div>
+      <h3>What changes between curves?</h3>
+      <p>Both paths visit each of the 16 cells once. The results come from SORT at curve order 2.</p>
+      <p>Follow steps 08 and 09. Hilbert moves one cell to the right. Morton jumps back across the grid.</p>
+    </div>
+    <div tabindex="0" aria-label="Compare Hilbert and Morton order">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 385" role="img" aria-label="The same 16 cells in Hilbert order and Morton order, computed with SORT Core" font-family="Outfit, Segoe UI, Arial, sans-serif">
+        <title>The same 16 cells in Hilbert order and Morton order, computed with SORT Core</title>
+        <rect width="820" height="385" fill="var(--canvas)" stroke="var(--line)" stroke-width="1.2" rx="12"/>
+        <g transform="translate(0 0)">
+          <text x="205" y="36" fill="var(--ink)" font-size="20" text-anchor="middle" font-weight="670">Hilbert</text>
+          <path d="M77 57 h256 M77 57 v256 M77 121 h256 M141 57 v256 M77 185 h256 M205 57 v256 M77 249 h256 M269 57 v256 M77 313 h256 M333 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+          <path d="M109 281 L173 281 L173 217 L109 217 L109 89 L173 89 L173 153 L237 153 L237 89 L301 89 L301 217 L237 217 L237 281 L301 281" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <g font-family="Geist, monospace" font-size="12.5" font-weight="700" text-anchor="middle">
+            <rect x="92" y="268" width="34" height="26" rx="8" fill="#c50f22" stroke="#ffffff" stroke-width="2"/><text x="109" y="285" fill="#ffffff">01</text>
+            <rect x="156" y="268" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="285" fill="var(--label-ink)">02</text>
+            <rect x="156" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="221" fill="var(--label-ink)">03</text>
+            <rect x="92" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="109" y="221" fill="var(--label-ink)">04</text>
+            <rect x="92" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="109" y="157" fill="var(--label-ink)">05</text>
+            <rect x="92" y="76" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="109" y="93" fill="var(--label-ink)">06</text>
+            <rect x="156" y="76" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="93" fill="var(--label-ink)">07</text>
+            <rect x="156" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="157" fill="var(--label-ink)">08</text>
+            <rect x="220" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="157" fill="var(--label-ink)">09</text>
+            <rect x="220" y="76" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="93" fill="var(--label-ink)">10</text>
+            <rect x="284" y="76" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="301" y="93" fill="var(--label-ink)">11</text>
+            <rect x="284" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="301" y="157" fill="var(--label-ink)">12</text>
+            <rect x="284" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="301" y="221" fill="var(--label-ink)">13</text>
+            <rect x="220" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="221" fill="var(--label-ink)">14</text>
+            <rect x="220" y="268" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="285" fill="var(--label-ink)">15</text>
+            <rect x="284" y="268" width="34" height="26" rx="8" fill="var(--label-end-bg)" stroke="#ffffff" stroke-width="2"/><text x="301" y="285" fill="var(--label-end-ink)">16</text>
+          </g>
+          <text x="205" y="355" fill="var(--sub)" font-size="15.5" text-anchor="middle" font-weight="500">Each step crosses a shared edge.</text>
+        </g>
+        <path d="M410 20 V365" fill="none" stroke="var(--line)" stroke-width="1"/>
+        <g transform="translate(410 0)">
+          <text x="205" y="36" fill="var(--ink)" font-size="20" text-anchor="middle" font-weight="670">Morton (Z-order)</text>
+          <path d="M77 57 h256 M77 57 v256 M77 121 h256 M141 57 v256 M77 185 h256 M205 57 v256 M77 249 h256 M269 57 v256 M77 313 h256 M333 57 v256" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+          <path d="M109 281 L173 281" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M173 281 L109 217" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M109 217 L173 217" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M173 217 L237 281" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M237 281 L301 281" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M301 281 L237 217" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M237 217 L301 217" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M301 217 L109 153" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M109 153 L173 153" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M173 153 L109 89" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M109 89 L173 89" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M173 89 L237 153" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M237 153 L301 153" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M301 153 L237 89" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          <path d="M237 89 L301 89" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <g font-family="Geist, monospace" font-size="12.5" font-weight="700" text-anchor="middle">
+            <rect x="92" y="268" width="34" height="26" rx="8" fill="#c50f22" stroke="#ffffff" stroke-width="2"/><text x="109" y="285" fill="#ffffff">01</text>
+            <rect x="156" y="268" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="285" fill="var(--label-ink)">02</text>
+            <rect x="92" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="109" y="221" fill="var(--label-ink)">03</text>
+            <rect x="156" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="221" fill="var(--label-ink)">04</text>
+            <rect x="220" y="268" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="285" fill="var(--label-ink)">05</text>
+            <rect x="284" y="268" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="301" y="285" fill="var(--label-ink)">06</text>
+            <rect x="220" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="221" fill="var(--label-ink)">07</text>
+            <rect x="284" y="204" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="301" y="221" fill="var(--label-ink)">08</text>
+            <rect x="92" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="109" y="157" fill="var(--label-ink)">09</text>
+            <rect x="156" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="157" fill="var(--label-ink)">10</text>
+            <rect x="92" y="76" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="109" y="93" fill="var(--label-ink)">11</text>
+            <rect x="156" y="76" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="173" y="93" fill="var(--label-ink)">12</text>
+            <rect x="220" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="157" fill="var(--label-ink)">13</text>
+            <rect x="284" y="140" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="301" y="157" fill="var(--label-ink)">14</text>
+            <rect x="220" y="76" width="34" height="26" rx="8" fill="var(--label-bg)" stroke="var(--label-border)" stroke-width="1.6"/><text x="237" y="93" fill="var(--label-ink)">15</text>
+            <rect x="284" y="76" width="34" height="26" rx="8" fill="var(--label-end-bg)" stroke="#ffffff" stroke-width="2"/><text x="301" y="93" fill="var(--label-end-ink)">16</text>
+          </g>
+          <text x="205" y="355" fill="var(--sub)" font-size="15.5" text-anchor="middle" font-weight="500">The jump from 08 to 09 spans the grid.</text>
+        </g>
+      </svg>
+    </div>
+  </article>
+</section>
 
-<details class="topic" id="criteria-attr"><summary>Fields, expressions and custom categories</summary>
-<div class="info"><p>Use a field for dates or numbers. Use an expression for a derived value, such as <code>$area</code> in QGIS. For a priority queue, enter <b>Critical</b>, <b>High</b>, <b>Medium</b> and <b>Low</b> on separate lines. Choose where unlisted values belong.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Criterion</th><th scope="col">Processing key</th><th scope="col">Parameters</th></tr></thead>
-<tbody>
-<tr><td>Field value</td><td><code>attribute</code></td><td><code>field</code></td></tr>
-<tr><td>Expression</td><td><code>expression</code></td><td><code>expression</code></td></tr>
-<tr><td>Custom category order</td><td><code>category</code></td><td><code>expression</code>, <code>values</code>, <code>unlisted</code></td></tr>
-<tr><td>Text length</td><td><code>text_length</code></td><td><code>field</code></td></tr>
-</tbody></table></div></div></details>
+<section id="get-sort">
+  <div class="wrap">
+    <div class="eyebrow">Installation</div>
+    <h2>Get SORT for QGIS or Desktop</h2>
+    <div class="install-grid">
+      <article class="install-card" id="install">
+        <h3>Install the QGIS plugin</h3>
+        <p>Use the bundled Python and Qt packages in QGIS 3.34 through 4.99.</p>
+        <ol>
+          <li>Get <code>sort_toolkit-0.1.0.zip</code> from <a href="https://github.com/MustafaMohammedain/SORT/releases/latest" target="_blank" rel="noopener">GitHub Releases ↗</a>. If you have the source checkout, use the plugin ZIP in <code>dist</code>.</li>
+          <li>In QGIS, open <strong>Plugins → Manage and Install Plugins → Install from ZIP</strong>. Select the ZIP and choose <strong>Install Plugin</strong>.</li>
+          <li>Open <strong>Vector → SORT</strong>. Choose a layer, then use <strong>Grid</strong> for map sheets or <strong>Advanced</strong> to add a second rule.</li>
+        </ol>
+      </article>
 
-<details class="topic" id="criteria-row"><summary>Original order, feature IDs and a repeatable shuffle</summary>
-<div class="info"><p>Use original order to retain the provider’s read sequence, feature ID to sort by the provider identifier or a seeded shuffle to draw a repeatable QA sample from unchanged rows.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Criterion</th><th scope="col">Processing key</th><th scope="col">Parameters</th></tr></thead>
-<tbody>
-<tr><td>Original row order</td><td><code>provider_order</code></td><td>None</td></tr>
-<tr><td>Feature ID</td><td><code>fid</code></td><td>None</td></tr>
-<tr><td>Random (seeded)</td><td><code>random</code></td><td><code>seed</code></td></tr>
-</tbody></table></div></div></details>
+      <article class="install-card" id="desktop">
+        <h3>Use SORT Desktop without QGIS</h3>
+        <p>Download and extract the <a href="https://github.com/MustafaMohammedain/SORT/archive/refs/heads/main.zip" target="_blank" rel="noopener">source archive ↗</a>. Install Python 3.10–3.13. On Windows, double-click <code>SORT Desktop.bat</code>. On Linux or macOS, run <code>./run_desktop.sh</code>.</p>
+        <ol>
+          <li>Choose <strong>File → Open layer</strong> and select a GeoPackage, Shapefile, GeoJSON, FlatGeobuf or CSV file.</li>
+          <li>Choose a quick sort or build a rule under <strong>Advanced</strong>. Press <strong>F5</strong> to check the map and table.</li>
+          <li>Use <strong>Save result</strong> (Ctrl+S) to write a sorted copy. The <code>orig_fid</code> field preserves the original feature ID.</li>
+        </ol>
+        <figure class="desktop">
+          <a href="assets/img/desktop-preview.png" class="lightshot" target="_blank" rel="noopener"><img src="assets/img/desktop-preview.png" alt="SORT Desktop with parcel IDs and a separate sequence per block" loading="lazy"></a>
+          <a href="assets/img/desktop-preview-dark.png" class="darkshot" target="_blank" rel="noopener"><img src="assets/img/desktop-preview-dark.png" alt="SORT Desktop sorting survey points with East / North" loading="lazy"></a>
+          <figcaption>Open the screenshot at full size to inspect the map and settings.</figcaption>
+        </figure>
+      </article>
+    </div>
+  </div>
+</section>
 
-<details class="topic" id="criteria-coord"><summary>Coordinates and azimuth</summary>
-<div class="info"><p>Use ascending X for west to east and ascending Y for south to north. Choose a target coordinate system to sort in a different CRS. Z stores elevation and M stores a measure where the geometry supports it.</p>
-<p>For an oblique corridor, choose <b>Position along a direction</b>. Azimuth θ is clockwise from north. The projected key is <code>x·sin θ + y·cos θ</code>. For example, 45° orders features from southwest to northeast. Grid rotation uses a separate counter-clockwise convention.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Criterion</th><th scope="col">Processing key</th><th scope="col">Parameters</th></tr></thead>
-<tbody>
-<tr><td>Coordinate (X/E, Y/N, Z, M)</td><td><code>coordinate</code></td><td><code>point_mode</code>, <code>axis</code>, <code>crs</code></td></tr>
-<tr><td>Position along a direction</td><td><code>azimuth_projection</code></td><td><code>point_mode</code>, <code>azimuth</code></td></tr>
-</tbody></table></div></div></details>
+<section id="guide">
+  <div class="wrap">
+    <div class="row topline">
+      <div><div class="eyebrow">SORT 0.1.0</div><h2>Guide &amp; reference</h2></div>
+      <label id="search"><span>Find a topic</span><input type="search" placeholder="Try offset or ID template" id="filter" autocomplete="off"></label>
+    </div>
+    <div id="matches" role="status" aria-live="polite"></div>
 
-<details class="topic" id="criteria-measure"><summary>Geometry and elevation measures</summary>
-<div class="info"><p>For area, perimeter and length, <b>Auto</b> uses ellipsoidal measurement in a geographic CRS. Choose <b>Always</b> to force ellipsoidal measurement or <b>Never</b> for planar CRS units.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Criterion</th><th scope="col">Processing key</th><th scope="col">Parameters</th></tr></thead>
-<tbody>
-<tr><td>Geometry measure</td><td><code>measure</code></td><td><code>measure</code>, <code>geodesic</code></td></tr>
-</tbody></table></div><div class="scrolltable" tabindex="0"><table>
-            <thead>
-<tr><th>Group</th><th>Measures (20 total)</th></tr></thead>
-            <tbody>
-              <tr><td>Size</td><td><code>area</code>, <code>perimeter</code>, <code>length</code></td></tr>
-              <tr><td>Topology / Counts</td><td><code>vertex_count</code>, <code>part_count</code>, <code>ring_count</code>, <code>hole_count</code></td></tr>
-              <tr><td>Bounding Box</td><td><code>bbox_width</code>, <code>bbox_height</code>, <code>bbox_area</code>, <code>xmin</code>, <code>ymin</code>, <code>xmax</code>, <code>ymax</code></td></tr>
-              <tr><td>Shape &amp; Line</td><td><code>compactness</code> (Polsby-Popper <code>4πA/P²</code>), <code>orientation</code> (azimuth °), <code>sinuosity</code> (length ÷ straight distance)</td></tr>
-              <tr><td>3D Elevation</td><td><code>zmin</code>, <code>zmax</code>, <code>zmean</code></td></tr>
-            </tbody>
-          </table></div></div></details>
+    <div class="reference">
+      <div class="contents">
+        <a href="#setup">Sample data</a>
+        <a href="#workflows">Workflows</a>
+        <a href="#criteria">Sort criteria</a>
+        <a href="#results">Numbering &amp; outputs</a>
+        <a href="#help">Help &amp; performance</a>
+      </div>
 
-<details class="topic" id="criteria-ref"><summary>Proximity, chainage, offset and angle</summary>
-<div class="info"><p><b>Chainage</b> is the distance along the reference line to the nearest projected position. Use a projected CRS in metres for metre-based stations. <b>Offset</b> gives the distance to the side of the line. Left is negative, right is positive. Set <code>absolute</code> to true to ignore the side.</p>
-<p>Measure proximity to a fixed point or the nearest geometry in another layer. For radial plots, use <b>Angle around a centre</b>. Set a start azimuth and direction. A blank centre uses the mean position of the points in the group.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Criterion</th><th scope="col">Processing key</th><th scope="col">Parameters</th></tr></thead>
-<tbody>
-<tr><td>Chainage along a line</td><td><code>chainage</code></td><td><code>point_mode</code>, <code>layer</code></td></tr>
-<tr><td>Offset from a line (signed)</td><td><code>offset</code></td><td><code>point_mode</code>, <code>layer</code>, <code>absolute</code></td></tr>
-<tr><td>Distance to a point</td><td><code>distance_point</code></td><td><code>point_mode</code>, <code>point</code>, <code>point_crs</code>, <code>geodesic</code></td></tr>
-<tr><td>Distance to nearest feature of a layer</td><td><code>distance_layer</code></td><td><code>layer</code>, <code>geodesic</code></td></tr>
-<tr><td>Angle around a centre</td><td><code>angle</code></td><td><code>point_mode</code>, <code>center</code>, <code>start_azimuth</code>, <code>direction</code></td></tr>
-<tr><td>Distance from an extent corner</td><td><code>corner_distance</code></td><td><code>point_mode</code>, <code>corner</code></td></tr>
-</tbody></table></div></div></details>
+      <div id="chapters">
+        <div class="chapter" id="setup"><h3>Sample data</h3>
+          <details class="topic" id="samples" open><summary>Choose a sample dataset</summary>
+            <div class="info">
+              <p>The <a href="https://github.com/MustafaMohammedain/SORT/tree/main/sample_data" target="_blank" rel="noopener">sample folder ↗</a> contains the six-layer <code>sort_demo_pack.gpkg</code> in EPSG:32640, a separate <code>points_simple.gpkg</code> and an aligned elevation raster. Features are shuffled so the order is easy to check.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Layer</th><th scope="col">Features</th><th scope="col">Try this</th></tr></thead>
+                <tbody>
+                  <tr><td><code>parcels</code></td><td>24</td><td>Restart IDs in each of three blocks.</td></tr>
+                  <tr><td><code>rotated_map_sheets</code></td><td>48</td><td>Use a 25° counter-clockwise grid rotation.</td></tr>
+                  <tr><td><code>survey_points_3d</code></td><td>36</td><td>Compare station numbers with the distance along the road.</td></tr>
+                  <tr><td><code>road_corridor</code></td><td>1</td><td>Use this line as the reference for chainage and offset.</td></tr>
+                  <tr><td><code>flight_strips</code></td><td>30</td><td>Follow five strips of six frames each.</td></tr>
+                  <tr><td><code>landmarks_radial</code></td><td>16</td><td>Start at north and number clockwise.</td></tr>
+                </tbody>
+              </table></div>
+              <p>For a first test, open the 20 points in <code>points_simple.gpkg</code> and sort by easting. The sample folder also includes Natural Earth vectors and a QGIS training DEM.</p>
+              <p><a href="assets/img/sample-atlas.png" target="_blank" rel="noopener">Open the sample atlas ↗</a></p>
+            </div>
+          </details>
+        </div>
 
-<details class="topic" id="criteria-spatial"><summary>Reading order, curves and visit paths</summary>
-<div class="info"><p>Choose rows or columns, a start corner and the counter-clockwise angle of the grid. A band tolerance of zero lets SORT estimate row spacing. Turn on serpentine order to reverse every other band.</p><p><a href="#comparison">Compare all seven spatial order examples.</a> Use a curve to keep nearby cells together. A nearest-neighbour path visits the closest remaining feature and can improve the sequence with 2-opt. Its default time budget is three seconds. It uses straight-line distances, ignores roads and offers no guarantee of a shortest tour.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Criterion</th><th scope="col">Processing key</th><th scope="col">Parameters</th></tr></thead>
-<tbody>
-<tr><td>Reading order / serpentine</td><td><code>reading_order</code></td><td><code>point_mode</code>, <code>axis</code>, <code>start_corner</code>, <code>serpentine</code>, <code>rotation</code>, <code>tolerance</code></td></tr>
-<tr><td>Hilbert curve</td><td><code>hilbert</code></td><td><code>point_mode</code>, <code>order</code></td></tr>
-<tr><td>Z-order (Morton) curve</td><td><code>morton</code></td><td><code>point_mode</code>, <code>order</code></td></tr>
-<tr><td>Nearest-neighbour path</td><td><code>nn_chain</code></td><td><code>point_mode</code>, <code>start</code>, <code>start_point</code>, <code>two_opt</code>, <code>time_budget</code></td></tr>
-</tbody></table></div></div></details>
+        <div class="chapter" id="workflows"><h3>Workflows</h3>
+          <details class="topic" id="use-cases"><summary>Choose the right setup for a job</summary>
+            <div class="info">
+              <p>Switch to a worked example to see the input, rules and resulting attributes together.</p>
+              <div class="jumpRow">
+                <button type="button" class="jump" data-run="parcels">Number parcels <span aria-hidden="true">↑</span></button>
+                <button type="button" class="jump" data-run="sheets">Index rotated sheets <span aria-hidden="true">↑</span></button>
+                <button type="button" class="jump" data-run="survey">Order survey points <span aria-hidden="true">↑</span></button>
+              </div>
+              <h4>Select the ten largest features in each region</h4>
+              <p>Group by region, sort area in descending order and choose <b>Row number</b>. Start at 1, use a step of 1 and restart in each group. Write <code>sort_order</code> to a new layer. In QGIS, select by expression using <code>"sort_order" &lt;= 10</code>. The <b>Select the first</b> control counts across the full sequence.</p>
+              <h4>Sequence UAV frames along flight strips</h4>
+              <p>For the sample <code>flight_strips</code> layer, load preset 08. Use columns, the lower-left corner, alternating direction and a rotation of 18°. Draw a sequence path and check the turns between strips.</p>
+            </div>
+          </details>
 
-<details class="topic" id="criteria-raster"><summary>DEM and raster values</summary>
-<div class="info"><p>Load <code>sort_demo_dem.tif</code> and choose band 1. Sort the <code>survey_points_3d</code> layer by <b>Raster value at point</b> to read terrain elevation. SORT samples one position per feature. It transforms the position to the raster CRS and treats NoData as NULL.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Criterion</th><th scope="col">Processing key</th><th scope="col">Parameters</th></tr></thead>
-<tbody>
-<tr><td>Raster value at point</td><td><code>raster</code></td><td><code>point_mode</code>, <code>layer</code>, <code>band</code></td></tr>
-</tbody></table></div></div></details>
+          <details class="topic" id="presets"><summary>Start from one of the eight presets</summary>
+            <div class="info">
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Preset</th><th scope="col">What to check</th><th scope="col">Output</th></tr></thead>
+                <tbody>
+                  <tr><td>01 · Map sheets</td><td>Start at the upper left and alternate rows. Set the grid angle.</td><td><code>S001</code>, <code>S002</code>…</td></tr>
+                  <tr><td>02 · Parcels</td><td>Choose the block field. The preset uses a point on surface and restarts per group.</td><td><code>{group}-P{n:03d}</code></td></tr>
+                  <tr><td>03 · Survey points</td><td>Set the same reference line for chainage and offset.</td><td><code>station</code> and <code>chainage</code></td></tr>
+                  <tr><td>04 · Largest first</td><td>Rank by descending area with shared ranks for ties.</td><td><code>size_rank</code></td></tr>
+                  <tr><td>05 · Clockwise</td><td>Start at north and check the centre.</td><td><code>sort_order</code></td></tr>
+                  <tr><td>06 · Alphabetical</td><td>Choose a name field and a language.</td><td><code>sort_order</code></td></tr>
+                  <tr><td>07 · Field visits</td><td>Check the start corner and the 2-opt setting.</td><td><code>visit_no</code></td></tr>
+                  <tr><td>08 · Flight strips</td><td>Specify the rotation of the columns. Start at the lower left.</td><td><code>strip_no</code></td></tr>
+                </tbody>
+              </table></div>
+              <p>The interactive examples use two-digit IDs to match the sample recipes. The built-in parcel and sheet presets use three digits. You can change the template before you run either preset.</p>
+            </div>
+          </details>
+        </div>
 
-</div>
-<div class="chapter" id="results"><h3>Numbering &amp; outputs</h3>
-<details class="topic" id="multilevel"><summary>Sort levels, ties and NULL values</summary>
-<div class="info"><p>Set the main rule first, then use <b>+</b> to add a tie-breaker. To list the largest parcels by owner, sort by owner ascending and area descending. Only parcels with the same owner are compared by area.</p>
-<p>Each level sets its own direction and NULL placement. NULLs first or last applies in either direction. If all keys tie, the original feature ID determines the final order.</p></div></details>
+        <div class="chapter" id="criteria"><h3>Sort criteria</h3>
+          <details class="topic" id="rep-points"><summary>Pick a representative point</summary>
+            <div class="info">
+              <p>When a rule needs one location per line or polygon, choose the point that matches your task. <a href="#review">Compare three positions on a concave polygon.</a></p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Point</th><th scope="col">Mode key</th><th scope="col">When to use it</th></tr></thead>
+                <tbody>
+                  <tr><td>Centroid (area/length weighted)</td><td><code>centroid</code></td><td>Regular parcels or map sheets. A concave feature can have an external centroid.</td></tr>
+                  <tr><td>Mean of vertices</td><td><code>vertex_mean</code></td><td>Give each vertex equal weight. The duplicate ring closure is excluded.</td></tr>
+                  <tr><td>Point on surface</td><td><code>point_on_surface</code></td><td>Keep the point inside a valid polygon, even around a hole.</td></tr>
+                  <tr><td>Pole of inaccessibility</td><td><code>pole</code></td><td>Place a label well away from the boundary.</td></tr>
+                  <tr><td>Bounding box centre</td><td><code>bbox_center</code></td><td>Use the centre of the axis-aligned extent.</td></tr>
+                  <tr><td>First vertex</td><td><code>first_vertex</code></td><td>Use the digitised start of a line.</td></tr>
+                  <tr><td>Last vertex</td><td><code>last_vertex</code></td><td>Use the digitised end of a line.</td></tr>
+                  <tr><td>Line midpoint (half length)</td><td><code>midpoint</code></td><td>Find the point halfway along the length of a curved line.</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
 
-<details class="topic" id="groups"><summary>Restart numbering in each group</summary>
-<div class="info"><p>Group features by one or more fields or an expression. SORT calculates spatial orders separately inside each group’s extent. Turn on <b>Restart numbering in each group</b> to begin again at the chosen start value.</p>
-<p>Order groups by value (<code>key_asc</code> or <code>key_desc</code>), by count (<code>size_asc</code> or <code>size_desc</code>) or by first appearance (<code>first_seen</code>).</p></div></details>
+          <details class="topic" id="criteria-attr"><summary>Fields, expressions and custom categories</summary>
+            <div class="info">
+              <p>Use a field for dates or numbers. Use an expression for a derived value, such as <code>$area</code> in QGIS. For a priority queue, enter <b>Critical</b>, <b>High</b>, <b>Medium</b> and <b>Low</b> on separate lines. Choose where unlisted values belong.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Key</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><td>Field value</td><td><code>attribute</code></td><td><code>field</code></td></tr>
+                  <tr><td>Expression</td><td><code>expression</code></td><td><code>expression</code></td></tr>
+                  <tr><td>Custom category order</td><td><code>category</code></td><td><code>expression</code>, <code>values</code>, <code>unlisted</code></td></tr>
+                  <tr><td>Text length</td><td><code>text_length</code></td><td><code>field</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
 
-<details class="topic" id="text"><summary>Natural and language-aware text order</summary>
-<div class="info"><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Mode</th><th scope="col">Result</th></tr></thead>
-<tbody>
-<tr><td><code>natural</code></td><td>P2 comes before P10 because embedded integers are compared numerically.</td></tr>
-<tr><td><code>locale</code></td><td>Uses the chosen language’s alphabet and numeric order through Qt. A blank locale uses the system language.</td></tr>
-<tr><td><code>nocase</code></td><td>Ignores differences in case and accents.</td></tr>
-<tr><td><code>binary</code></td><td>Compares Unicode code points exactly. P10 comes before P2.</td></tr>
-</tbody></table></div></div></details>
+          <details class="topic" id="criteria-row"><summary>Original order, feature IDs and a repeatable shuffle</summary>
+            <div class="info">
+              <p>Use original order to retain the provider’s read sequence, feature ID to sort by the provider identifier or a seeded shuffle to draw a repeatable QA sample from unchanged rows.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Key</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><td>Original row order</td><td><code>provider_order</code></td><td>None</td></tr>
+                  <tr><td>Feature ID</td><td><code>fid</code></td><td>None</td></tr>
+                  <tr><td>Random (seeded)</td><td><code>random</code></td><td><code>seed</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
 
-<details class="topic" id="numbering"><summary>Ranks, ID templates and extra fields</summary>
-<div class="info"><p>Example scores are sorted from highest to lowest. Compare the two tied values at 90.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Mode</th><th scope="col">120</th><th scope="col">90</th><th scope="col">90</th><th scope="col">60</th></tr></thead>
-<tbody>
-<tr><td>Row number</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
-<tr><td>Competition rank</td><td>1</td><td>2</td><td>2</td><td>4</td></tr>
-<tr><td>Dense rank</td><td>1</td><td>2</td><td>2</td><td>3</td></tr>
-</tbody></table></div><p><code>{@block}-P{n:02d}</code> turns number 7 in block BLK1 into <code>BLK1-P07</code>. Use <code>{n}</code> for the current number, <code>{seq}</code> for the continuous sequence, <code>{group}</code> for the group label and <code>{@FIELD}</code> for a source attribute.</p>
-<p>Set <b>Start</b> and <b>Step</b> to change the sequence. You can also store the group label and the first rule’s value in separate fields.</p></div></details>
+          <details class="topic" id="criteria-coord"><summary>Coordinates and azimuth</summary>
+            <div class="info">
+              <p>Use ascending X for west to east and ascending Y for south to north. Choose a target coordinate system to sort in a different CRS. Z stores elevation and M stores a measure where the geometry supports it.</p>
+              <p>For an oblique corridor, choose <b>Position along a direction</b>. Azimuth θ is clockwise from north. The projected key is <code>x·sin θ + y·cos θ</code>. For example, 45° orders features from southwest to northeast. Grid rotation uses a separate counter-clockwise convention.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Key</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><td>Coordinate (X/E, Y/N, Z, M)</td><td><code>coordinate</code></td><td><code>point_mode</code>, <code>axis</code>, <code>crs</code></td></tr>
+                  <tr><td>Position along a direction</td><td><code>azimuth_projection</code></td><td><code>point_mode</code>, <code>azimuth</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
 
-<details class="topic" id="outputs"><summary>Preview the result or write a layer</summary>
-<div class="info"><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Action</th><th scope="col">Effect on the source</th></tr></thead>
-<tbody>
-<tr><td>Preview on map</td><td>Overlay the order and paths without modifying attributes.</td></tr>
-<tr><td>Create a new sorted layer</td><td>Write a memory layer or a file. The copy includes orig_fid.</td></tr>
-<tr><td>Write the order to this layer</td><td>Update attributes in the QGIS edit buffer as one undo command. An existing edit session stays open.</td></tr>
-<tr><td>Save edits immediately or write directly</td><td>Persist the changes. Direct writes bypass undo.</td></tr>
-<tr><td>Rendering order or attribute table sort</td><td>Change how QGIS displays the layer.</td></tr>
-<tr><td>Add a sequence path layer</td><td>Create a line through representative points for each group with at least two usable points.</td></tr>
-<tr><td>Select the first N</td><td>Select N features from the combined order.</td></tr>
-</tbody></table></div></div></details>
+          <details class="topic" id="criteria-measure"><summary>Geometry and elevation measures</summary>
+            <div class="info">
+              <p>For area, perimeter and length, <b>Auto</b> uses ellipsoidal measurement in a geographic CRS. Choose <b>Always</b> to force ellipsoidal measurement or <b>Never</b> for planar CRS units.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Key</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><td>Geometry measure</td><td><code>measure</code></td><td><code>measure</code>, <code>geodesic</code></td></tr>
+                </tbody>
+              </table></div>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th>Group</th><th>Measures (20 total)</th></tr></thead>
+                <tbody>
+                  <tr><td>Size</td><td><code>area</code>, <code>perimeter</code>, <code>length</code></td></tr>
+                  <tr><td>Topology / Counts</td><td><code>vertex_count</code>, <code>part_count</code>, <code>ring_count</code>, <code>hole_count</code></td></tr>
+                  <tr><td>Bounding Box</td><td><code>bbox_width</code>, <code>bbox_height</code>, <code>bbox_area</code>, <code>xmin</code>, <code>ymin</code>, <code>xmax</code>, <code>ymax</code></td></tr>
+                  <tr><td>Shape &amp; Line</td><td><code>compactness</code> (Polsby-Popper <code>4πA/P²</code>), <code>orientation</code> (azimuth °), <code>sinuosity</code> (length ÷ straight distance)</td></tr>
+                  <tr><td>3D Elevation</td><td><code>zmin</code>, <code>zmax</code>, <code>zmean</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
 
-</div>
-<div class="chapter" id="automation"><h3>Automation</h3>
-<details class="topic" id="processing"><summary>Processing Toolbox, JSON and PyQGIS</summary>
-<div class="info"><p>Choose a workflow above, then select <b>JSON</b> or <b>PyQGIS</b> to copy the matching example. Load the input layers with the exact names shown. The Python examples create temporary layers and keep the source unchanged.</p><div class="scrolltable" tabindex="0"><table>
-<thead>
-<tr><th scope="col">Algorithm</th><th scope="col">Use it for</th></tr></thead>
-<tbody>
-<tr><td><code>sort:sortfeatures</code></td><td>Run the JSON produced by Copy as Processing spec in QGIS or Copy spec in Desktop.</td></tr>
-<tr><td><code>sort:spatialorder</code></td><td>Use model parameters for reading, serpentine, Hilbert, Morton or nearest-neighbour order.</td></tr>
-<tr><td><code>sort:sequencepath</code></td><td>Connect features using an order expression and an optional group expression.</td></tr>
-</tbody></table></div><p>In the parcel example, expand <b>Draw one path per block in PyQGIS</b> after running the main script. Expect three paths, each through eight parcels.</p><div class="jumpRow"><button type="button" class="jump" data-run="parcels:code">Parcel script <span aria-hidden="true">↑</span></button><button type="button" class="jump" data-run="sheets:spec">Sheet JSON <span aria-hidden="true">↑</span></button><button type="button" class="jump" data-run="survey:code">Survey script <span aria-hidden="true">↑</span></button></div></div></details>
+          <details class="topic" id="criteria-ref"><summary>Proximity, chainage, offset and angle</summary>
+            <div class="info">
+              <p><b>Chainage</b> is the distance along the reference line to the nearest projected position. Use a projected CRS in metres for metre-based stations. <b>Offset</b> gives the distance to the side of the line. Left is negative, right is positive. Set <code>absolute</code> to true to ignore the side.</p>
+              <p>Measure proximity to a fixed point or the nearest geometry in another layer. For radial plots, use <b>Angle around a centre</b>. Set a start azimuth and direction. A blank centre uses the mean position of the points in the group.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Key</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><td>Chainage along a line</td><td><code>chainage</code></td><td><code>point_mode</code>, <code>layer</code></td></tr>
+                  <tr><td>Offset from a line (signed)</td><td><code>offset</code></td><td><code>point_mode</code>, <code>layer</code>, <code>absolute</code></td></tr>
+                  <tr><td>Distance to a point</td><td><code>distance_point</code></td><td><code>point_mode</code>, <code>point</code>, <code>point_crs</code>, <code>geodesic</code></td></tr>
+                  <tr><td>Distance to nearest feature of a layer</td><td><code>distance_layer</code></td><td><code>layer</code>, <code>geodesic</code></td></tr>
+                  <tr><td>Angle around a centre</td><td><code>angle</code></td><td><code>point_mode</code>, <code>center</code>, <code>start_azimuth</code>, <code>direction</code></td></tr>
+                  <tr><td>Distance from an extent corner</td><td><code>corner_distance</code></td><td><code>point_mode</code>, <code>corner</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
 
-</div>
-<div class="chapter" id="help"><h3>Help &amp; performance</h3>
-<details class="topic" id="benchmarks"><summary>Timing and large layers</summary>
-<div class="info"><p>Reported v0.1 timings for random points include reading, sorting and numbering. The final row measures writing separately. Timing varies with the provider, geometry and hardware.</p><div class="scrolltable" tabindex="0"><table>
-            <thead>
-<tr><th>Criterion (random points, read + sort + number)</th><th>10,000 pts</th><th>100,000 pts</th></tr></thead>
-            <tbody>
-              <tr><td>Number field</td><td>0.07 s</td><td>1.2 s</td></tr>
-              <tr><td>Text, natural</td><td>0.13 s</td><td>1.9 s</td></tr>
-              <tr><td>Text, language rules</td><td>0.19 s</td><td>3.2 s</td></tr>
-              <tr><td>X coordinate</td><td>0.11 s</td><td>1.5 s</td></tr>
-              <tr><td>Hilbert curve</td><td>0.14 s</td><td>2.1 s</td></tr>
-              <tr><td>Reading order (serpentine)</td><td>0.15 s</td><td>2.3 s</td></tr>
-              <tr><td>Nearest-neighbour path (no 2-opt)</td><td>0.17 s</td><td>2.8 s</td></tr>
-              <tr><td>Write in place (100,000, one undo step)</td><td>—</td><td>0.34 s</td></tr>
-            </tbody>
-          </table></div><p>For large datasets, especially above 10,000 features, a sorted copy avoids a large undo buffer. Direct writes bypass undo. The QGIS dock runs on the main thread, and the Processing algorithms use the project’s reference layers on that thread.</p></div></details>
+          <details class="topic" id="criteria-spatial"><summary>Reading order, curves and visit paths</summary>
+            <div class="info">
+              <p>Choose rows or columns, a start corner and the counter-clockwise angle of the grid. A band tolerance of zero lets SORT estimate row spacing. Turn on serpentine order to reverse every other band.</p>
+              <p><a href="#comparison">Compare all seven spatial order examples.</a> Use a curve to keep nearby cells together. A nearest-neighbour path visits the closest remaining feature and can improve the sequence with 2-opt. Its default time budget is three seconds. It uses straight-line distances, ignores roads and offers no guarantee of a shortest tour.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Key</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><td>Reading order / serpentine</td><td><code>reading_order</code></td><td><code>point_mode</code>, <code>axis</code>, <code>start_corner</code>, <code>serpentine</code>, <code>rotation</code>, <code>tolerance</code></td></tr>
+                  <tr><td>Hilbert curve</td><td><code>hilbert</code></td><td><code>point_mode</code>, <code>order</code></td></tr>
+                  <tr><td>Z-order (Morton) curve</td><td><code>morton</code></td><td><code>point_mode</code>, <code>order</code></td></tr>
+                  <tr><td>Nearest-neighbour path</td><td><code>nn_chain</code></td><td><code>point_mode</code>, <code>start</code>, <code>start_point</code>, <code>two_opt</code>, <code>time_budget</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
 
-<details class="topic" id="faq"><summary>Frequently asked questions</summary>
-<div class="info"><h4>Can I check the sequence before editing?</h4><p>Yes. Click <b>Preview on map</b>. To keep your original layer unchanged when you run the tool, clear <b>Write the order to this layer</b> and select <b>Create a new sorted layer</b>.</p>
-<h4>Why does P10 appear before P2?</h4><p>Select <b>Natural</b> under text order. A plain character comparison sees the 1 in P10 before the 2 in P2.</p>
-<h4>Why are rows mixed on a tilted grid?</h4><p>Check the grid rotation and row tolerance. For the sample sheets, use 25° counter-clockwise and automatic tolerance.</p>
-<h4>Will SORT commit my existing edits?</h4><p>Normal in-place numbering adds a single undo command to the current edit buffer. The immediate-save and direct-write options have different effects. Review the output settings before running.</p></div></details>
+          <details class="topic" id="criteria-raster"><summary>DEM and raster values</summary>
+            <div class="info">
+              <p>Load <code>sort_demo_dem.tif</code> and choose band 1. Sort the <code>survey_points_3d</code> layer by <b>Raster value at point</b> to read terrain elevation. SORT samples one position per feature. It transforms the position to the raster CRS and treats NoData as NULL.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Criterion</th><th scope="col">Key</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><td>Raster value at point</td><td><code>raster</code></td><td><code>point_mode</code>, <code>layer</code>, <code>band</code></td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
+        </div>
 
-</div></div></div></div></section>
+        <div class="chapter" id="results"><h3>Numbering &amp; outputs</h3>
+          <details class="topic" id="multilevel"><summary>Sort levels, ties and NULL values</summary>
+            <div class="info">
+              <p>Set the main rule first, then use <b>+</b> to add a tie-breaker. To list the largest parcels by owner, sort by owner ascending and area descending. Only parcels with the same owner are compared by area.</p>
+              <p>Each level sets its own direction and NULL placement. NULLs first or last applies in either direction. If all keys tie, the original feature ID determines the final order.</p>
+            </div>
+          </details>
+
+          <details class="topic" id="groups"><summary>Restart numbering in each group</summary>
+            <div class="info">
+              <p>Group features by one or more fields or an expression. SORT calculates spatial orders separately inside each group’s extent. Turn on <b>Restart numbering in each group</b> to begin again at the chosen start value.</p>
+              <p>Order groups by value (<code>key_asc</code> or <code>key_desc</code>), by count (<code>size_asc</code> or <code>size_desc</code>) or by first appearance (<code>first_seen</code>).</p>
+            </div>
+          </details>
+
+          <details class="topic" id="text"><summary>Natural and language-aware text order</summary>
+            <div class="info">
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Mode</th><th scope="col">Result</th></tr></thead>
+                <tbody>
+                  <tr><td><code>natural</code></td><td>P2 comes before P10 because embedded integers are compared numerically.</td></tr>
+                  <tr><td><code>locale</code></td><td>Uses the chosen language’s alphabet and numeric order through Qt. A blank locale uses the system language.</td></tr>
+                  <tr><td><code>nocase</code></td><td>Ignores differences in case and accents.</td></tr>
+                  <tr><td><code>binary</code></td><td>Compares Unicode code points exactly. P10 comes before P2.</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
+
+          <details class="topic" id="numbering"><summary>Ranks, ID templates and extra fields</summary>
+            <div class="info">
+              <p>Example scores are sorted from highest to lowest. Compare the two tied values at 90.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Mode</th><th scope="col">120</th><th scope="col">90</th><th scope="col">90</th><th scope="col">60</th></tr></thead>
+                <tbody>
+                  <tr><td>Row number</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+                  <tr><td>Competition rank</td><td>1</td><td>2</td><td>2</td><td>4</td></tr>
+                  <tr><td>Dense rank</td><td>1</td><td>2</td><td>2</td><td>3</td></tr>
+                </tbody>
+              </table></div>
+              <p><code>{@block}-P{n:02d}</code> turns number 7 in block BLK1 into <code>BLK1-P07</code>. Use <code>{n}</code> for the current number, <code>{seq}</code> for the continuous sequence, <code>{group}</code> for the group label and <code>{@FIELD}</code> for a source attribute.</p>
+              <p>Set <b>Start</b> and <b>Step</b> to change the sequence. You can also store the group label and the first rule’s value in separate fields.</p>
+            </div>
+          </details>
+
+          <details class="topic" id="outputs"><summary>Preview the result or write a layer</summary>
+            <div class="info">
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th scope="col">Action</th><th scope="col">Effect on the source</th></tr></thead>
+                <tbody>
+                  <tr><td>Preview on map</td><td>Overlay the order and paths without modifying attributes.</td></tr>
+                  <tr><td>Create a new sorted layer</td><td>Write a memory layer or a file. The copy includes orig_fid.</td></tr>
+                  <tr><td>Write the order to this layer</td><td>Update attributes in the QGIS edit buffer as one undo command. An existing edit session stays open.</td></tr>
+                  <tr><td>Save edits immediately or write directly</td><td>Persist the changes. Direct writes bypass undo.</td></tr>
+                  <tr><td>Rendering order or attribute table sort</td><td>Change how QGIS displays the layer.</td></tr>
+                  <tr><td>Add a sequence path layer</td><td>Create a line through representative points for each group with at least two usable points.</td></tr>
+                  <tr><td>Select the first N</td><td>Select N features from the combined order.</td></tr>
+                </tbody>
+              </table></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="chapter" id="help"><h3>Help &amp; performance</h3>
+          <details class="topic" id="benchmarks"><summary>Timing and large layers</summary>
+            <div class="info">
+              <p>Reported v0.1 timings for random points include reading, sorting and numbering. The final row measures writing separately. Timing varies with the provider, geometry and hardware.</p>
+              <div class="scrolltable" tabindex="0"><table>
+                <thead><tr><th>Criterion (random points, read + sort + number)</th><th>10,000 pts</th><th>100,000 pts</th></tr></thead>
+                <tbody>
+                  <tr><td>Number field</td><td>0.07 s</td><td>1.2 s</td></tr>
+                  <tr><td>Text, natural</td><td>0.13 s</td><td>1.9 s</td></tr>
+                  <tr><td>Text, language rules</td><td>0.19 s</td><td>3.2 s</td></tr>
+                  <tr><td>X coordinate</td><td>0.11 s</td><td>1.5 s</td></tr>
+                  <tr><td>Hilbert curve</td><td>0.14 s</td><td>2.1 s</td></tr>
+                  <tr><td>Reading order (serpentine)</td><td>0.15 s</td><td>2.3 s</td></tr>
+                  <tr><td>Nearest-neighbour path (no 2-opt)</td><td>0.17 s</td><td>2.8 s</td></tr>
+                  <tr><td>Write in place (100,000, one undo step)</td><td>—</td><td>0.34 s</td></tr>
+                </tbody>
+              </table></div>
+              <p>For large datasets, especially above 10,000 features, a sorted copy avoids a large undo buffer. Direct writes bypass undo. The QGIS dock runs on the main thread, and the Processing algorithms use the project’s reference layers on that thread.</p>
+            </div>
+          </details>
+
+          <details class="topic" id="faq"><summary>Frequently asked questions</summary>
+            <div class="info">
+              <h4>Can I check the sequence before editing?</h4>
+              <p>Yes. Click <b>Preview on map</b>. To keep your original layer unchanged when you run the tool, clear <b>Write the order to this layer</b> and select <b>Create a new sorted layer</b>.</p>
+              <h4>Why does P10 appear before P2?</h4>
+              <p>Select <b>Natural</b> under text order. A plain character comparison sees the 1 in P10 before the 2 in P2.</p>
+              <h4>Why are rows mixed on a tilted grid?</h4>
+              <p>Check the grid rotation and row tolerance. For the sample sheets, use 25° counter-clockwise and automatic tolerance.</p>
+              <h4>Will SORT commit my existing edits?</h4>
+              <p>Normal in-place numbering adds a single undo command to the current edit buffer. The immediate-save and direct-write options have different effects. Review the output settings before running.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
-<footer class="wrap foot"><span>© 2026 Mustafa Mohammedain &nbsp;·&nbsp; SORT v0.1.0 &nbsp;·&nbsp; GPL-2.0-or-later</span><span><a href="https://github.com/MustafaMohammedain/SORT/issues">Report an issue ↗</a><a href="#top">Back to top ↑</a></span></footer>
+
+<footer class="wrap foot">
+  <span>© 2026 Mustafa Mohammedain &nbsp;·&nbsp; SORT v0.1.0 &nbsp;·&nbsp; GPL-2.0-or-later</span>
+  <span><a href="https://github.com/MustafaMohammedain/SORT/issues" target="_blank" rel="noopener">Report an issue ↗</a><a href="#top">Back to top ↑</a></span>
+</footer>
+
 <dialog id="installer" aria-labelledby="installTitle">
-<div class="row"><h3 id="installTitle">Install SORT in QGIS</h3><button id="close" type="button" aria-label="Close">×</button></div>
-<ol><li>Get the plugin ZIP from <a href="https://github.com/MustafaMohammedain/SORT/releases/latest" target="_blank" rel="noopener">GitHub Releases ↗</a>. Keep it zipped.</li><li>In QGIS, go to <b>Plugins → Manage and Install Plugins → Install from ZIP</b>. Choose the file and click <b>Install Plugin</b>.</li><li>Open <b>Vector → SORT</b> and load the sample layer for your example.</li></ol>
-<p>Working outside QGIS? <a href="#desktop">Set up SORT Desktop ↓</a></p>
+  <div class="row"><h3 id="installTitle">Install SORT in QGIS</h3><button id="close" type="button" aria-label="Close">×</button></div>
+  <ol>
+    <li>Get the plugin ZIP from <a href="https://github.com/MustafaMohammedain/SORT/releases/latest" target="_blank" rel="noopener">GitHub Releases ↗</a>. Keep it zipped.</li>
+    <li>In QGIS, go to <b>Plugins → Manage and Install Plugins → Install from ZIP</b>. Choose the file and click <b>Install Plugin</b>.</li>
+    <li>Open <b>Vector → SORT</b> and load the sample layer for your example.</li>
+  </ol>
+  <p>Working outside QGIS? <a href="#desktop">Set up SORT Desktop ↓</a></p>
 </dialog>
+
 <script src="assets/js/examples.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
